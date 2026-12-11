@@ -57,6 +57,7 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
   és közös napi cél (2 kör naponta, egymás utáni napokon nő a sorozat; kulcs: `matek:napi`).
 - **Hibajavítás**: a kör végén a rossz vagy fél pontos feladatok listája a helyes válasszal, és egy „Gyakorold újra,
   amit elrontottál” gomb: rövid hibajavító kör új feladatokkal ugyanazokból a témákból, ugyanazon a szinten (XP jár érte, csillag nem).
+- **Hang**: opcionális, alapból kikapcsolt rövid hangjelzés (jó/rossz válasz, siker); a fejléc gombjával kapcsolható, a beállítás minden appra érvényes (`matek:hang`).
 - **Hozzáférhetőség**: billentyűzettel kezelhető (Enter = ellenőrzés vagy tovább), látható fókusz,
   `aria` címkék, mobilon is használható, világos és sötét téma, csökkentett mozgás támogatása.
 - **Matematikai jelölés**: tört, gyökjel, hatvány, binomiális együttható egységes megjelenítéssel;
@@ -80,7 +81,7 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 | `id`, `title`, `grade`, `icon`, `subtitle` | azonosító (= mappanév), cím, évfolyam, ikon, alcím |
 | `accent` | az app színe: `indigo`, `blue`, `orange`, `teal` vagy `violet` (ugyanezt írd az `apps.js`-be is) |
 | `intro` | rövid bevezető a témalista fölött |
-| `ranks` | a 6 rang neve (0, 100, 250, 450, 700, 1000 XP-nél) |
+| `master` | a legmagasabb rang neve (pl. `'Hatványmester'`); a rangsor minden appban közös: Újonc, Felfedező, Gyakorlott, Haladó, Profi, *master* (0, 100, 250, 450, 700, 1000 XP) |
 | `topics` | a témák listája (lásd lent) |
 | `groups` | opcionális csoportosítás: `[{name, topics:[id,…]}]` |
 | `modes` | opcionális feladattípus-választó, pl. számokkal/betűkkel: `[{id, name}]` |

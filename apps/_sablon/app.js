@@ -22,7 +22,7 @@
     id: '_sablon', title: 'Sablon app', grade: 9, icon: 'Σ', accent: 'indigo',          // icon: rövid matematikai jel vagy beépített ikon (dice, search, parabola); accent: indigo | blue | orange | teal | violet
     subtitle: 'példa egy új apphoz',
     intro: 'Ez egy minta. Másold le, és írd át a témákat!',
-    ranks: ['Kezdő', 'Tanonc', 'Gyakorló', 'Haladó', 'Mester', 'Nagymester'],   // 6 rang: 0, 100, 250, 450, 700, 1000 XP
+    master: 'Mester',   // a legmagasabb rang neve; a többi rang minden appban közös
     // modes: [{ id: 'num', name: 'Számokkal' }, { id: 'let', name: 'Betűkkel' }], // opcionális feladattípus-választó
     groups: [{ name: 'Törtek', topics: ['egy', 'hasonl'] }, { name: 'Dolgozat előtt', topics: ['mix'] }],
     topics: [

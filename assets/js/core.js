@@ -47,6 +47,8 @@
     print: '<path d="M7 9V4h10v5M7 17H4.5V9.5h15V17H17M7 14h10v6H7z"/>',
     home: '<path d="M4 11l8-6.5 8 6.5M6.5 9.5V19.5h11V9.5"/>',
     theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="f"/>',
+    soundOn: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    soundOff: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     pi: '<path d="M4.5 7.5h15M9 7.5v11M15 7.5v9c0 1.5.8 2.2 2.2 2"/>'
   };
   K.svg = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${SVG[name] || ''}</svg>`;
@@ -70,6 +72,28 @@
   window.addEventListener('load', () => K.fitIcons());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => K.fitIcons());
   K.themeButton = () => `<button class="btn btn-ghost btn-icon" type="button" onclick="K.toggleTheme()" title="Világos vagy sötét megjelenés" aria-label="Világos vagy sötét megjelenés">${K.svg('theme')}</button>`;
+
+  /* ---------- hang: alapból kikapcsolva, a fejléc gombjával kapcsolható (kulcs: matek:hang) ---------- */
+  const SOUND_KEY = 'matek:hang';
+  let actx = null;
+  K.soundOn = () => { try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { return false; } };
+  K.sound = kind => {
+    if (!K.soundOn()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = { ok: [[660, 0], [880, .09]], half: [[600, 0], [700, .1]], bad: [[220, 0], [180, .12]],
+        win: [[523, 0], [659, .1], [784, .2], [1047, .3]] }[kind] || [];
+      notes.forEach(([f, t]) => {
+        const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + t;
+        o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(kind === 'bad' ? .08 : .12, t0 + .015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === 'win' ? .35 : .22));
+        o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .4);
+      });
+    } catch (e) { }
+  };
+  K.soundButton = () => { const on = K.soundOn();
+    return `<button class="btn btn-ghost btn-icon" type="button" data-act="sound" title="${on ? 'Hang kikapcsolása' : 'Hang bekapcsolása'}" aria-label="${on ? 'Hang kikapcsolása' : 'Hang bekapcsolása'}" aria-pressed="${on}">${K.svg(on ? 'soundOn' : 'soundOff')}</button>`; };
 
   /* ---------- mozgás: konfetti (a „csökkentett mozgás” beállítást tiszteletben tartjuk) ---------- */
   K.motion = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -123,7 +147,7 @@
     const plain = topics.filter(t => !t.mix && !t.special);
     const levels = cfg.levels || LEVELS;
     const N = cfg.round || ROUND;
-    const ranks = cfg.ranks || ['Kezdő', 'Tanonc', 'Gyakorló', 'Haladó', 'Mester', 'Nagymester'];
+    const ranks = ['Újonc', 'Felfedező', 'Gyakorlott', 'Haladó', 'Profi', cfg.master || 'Mester'];   // minden appban ugyanaz a rangsor
     const KEY = 'matek:' + cfg.id;
 
     /* ---------- mentés ---------- */
@@ -286,7 +310,7 @@
     function xpHtml(xp) {
       let i = 0; RANK_XP.forEach((x, j) => { if (xp >= x) i = j; });
       const a = RANK_XP[i], b = RANK_XP[i + 1];
-      return `<b>${ranks[i]}</b><span><span class="xp-n">${xp}</span> XP${b ? ` · következő rang: ${b} XP` : ''}</span><i><i style="width:${b ? ((xp - a) / (b - a)) * 100 : 100}%"></i></i>`;
+      return `<b><span class="rank-no" title="${i + 1}. rang a 6-ból">${i + 1}</span>${ranks[i]}</b><span><span class="xp-n">${xp}</span> XP${b ? ` · következő: ${ranks[i + 1]} (${b} XP)` : ' · elérted a legmagasabb rangot!'}</span><i><i style="width:${b ? ((xp - a) / (b - a)) * 100 : 100}%"></i></i>`;
     }
     function xpBar() {
       const box = $('#xp'), to = DB.xp, from = shownXP, id = ++xpAnim;
@@ -314,7 +338,7 @@
         if (R.anim === 'anim-bad' && inp && !R.over) { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
         R.anim = '';
       }
-      if (V === 'result') setTimeout(() => { const E = R.end; if (E.fresh || E.rankUp || E.goal || E.sc === R.n) K.confetti(E.sc === R.n ? 160 : 110); }, 350);
+      if (V === 'result') setTimeout(() => { const E = R.end; if (E.fresh || E.rankUp || E.goal || E.sc === R.n) { K.confetti(E.sc === R.n ? 160 : 110); K.sound('win'); } }, 350);
       if (V === 'practice') {
         const T = R.task, inp = $('#ans');
         if (inp) { inp.value = R.val; preview(); }
@@ -361,7 +385,7 @@
       R.tries++;
       if (R.tries >= 2) return finish(0, (res.msg || 'Ez most nem sikerült.') + ' Nézd át a megoldást!');
       const hint = T.hint || T.topic.hint;
-      R.anim = 'anim-bad';
+      R.anim = 'anim-bad'; K.sound('bad');
       R.fb = `<div class="fb bad">${res.msg || 'Ez még nem jó.'}${hint ? `<div class="hint-line"><b>Tipp:</b> ${hint}</div>` : ''}<div>Még egyszer próbálkozhatsz.</div></div>`;
       render();
     }
@@ -369,6 +393,7 @@
       const T = R.task, st = DB.st;
       if (score < 1) R.miss.push({ src: T.topic.id, q: T.q, a: T.answer, s: score });
       R.over = true; R.res[R.i] = score; R.anim = score === 1 ? 'anim-ok' : score > 0 ? 'anim-half' : 'anim-bad';
+      K.sound(score === 1 ? 'ok' : score > 0 ? 'half' : 'bad');
       const d = new Date(), ymd = x => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`, today = ymd(d);
       if (st.day !== today) { st.days = st.day === ymd(new Date(d - 864e5)) ? st.days + 1 : 1; st.day = today; }
       let extra = '';
@@ -382,7 +407,7 @@
       else st.run = 0;
       save();
       const won = award(); R.won.push(...won);
-      if (won.length) setTimeout(() => K.confetti(70), 200);
+      if (won.length) setTimeout(() => { K.confetti(70); K.sound('win'); }, 200);
       const body = (T.steps && T.steps.length ? `<ol>${T.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : '') + (T.explain || '') +
         (T.rule ? `<p><b>Szabály:</b> ${T.rule}</p>` : '') + (T.note || '') + (T.extra || '');
       R.fb = `<div class="fb ${score === 1 ? 'ok' : score > 0 ? 'half' : 'bad'}"><b>${score > 0 ? '✅ ' : '❌ '}${msg}</b>${extra}` +
@@ -414,6 +439,7 @@
       reset: () => { if (sure) { DB = fresh(); save(); go('home'); } else { sure = true; render(); } },
       check, hint: () => { R.hint = true; render(); },
       fix: () => startFix(),
+      sound: () => { try { localStorage.setItem(SOUND_KEY, K.soundOn() ? '0' : '1'); } catch (e) { } $('.head-sound').innerHTML = K.soundButton(); K.sound('ok'); },
       giveup: () => finish(0, 'Itt a megoldás. A következőt próbáld meg egyedül!'),
       choose: d => { const T = R.task, i = +d.i; R.sel = i; const ok = T.options[i] === T.answer; finish(ok ? (R.hint ? 0.5 : 1) : 0, ok ? 'Helyes!' : 'Nem egészen.'); },
       next: () => { R.i++; if (R.i >= R.n) return end(); newTask(); render(true); },
@@ -434,7 +460,7 @@
       root.innerHTML = `<header class="app-head">
           <a class="btn btn-ghost btn-sm" href="${cfg.home || '../../index.html'}">← Főoldal</a>
           <div class="app-title">${K.ico(cfg.icon, 'lg')}<div><h1>${cfg.title}</h1><p>${cfg.grade}. évfolyam · ${cfg.subtitle}</p></div></div>
-          <div class="xp" id="xp"></div><span class="head-theme">${K.themeButton()}</span></header>
+          <div class="xp" id="xp"></div><span class="head-theme"><span class="head-sound">${K.soundButton()}</span>${K.themeButton()}</span></header>
         <main id="view"></main>
         <footer class="app-foot">${cfg.footer || 'NAT 2020 · középszintű matematika'} · A haladásod ebben a böngészőben mentődik.</footer>`;
       root.addEventListener('click', ev => { const el = ev.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) { ev.preventDefault(); ACT[el.dataset.act](el.dataset); } });
