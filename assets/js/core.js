@@ -54,9 +54,10 @@
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.v === 1) DB = Object.assign(fresh(), s, { st: Object.assign(fresh().st, s.st) });
-      else if (cfg.legacy) {                             // a régi változat XP-jét átvesszük
-        const o = JSON.parse(localStorage.getItem(cfg.legacy.key));
-        if (o) DB.xp = Math.max(0, Math.round(cfg.legacy.xp(o)) || 0);
+      else if (cfg.legacy) {                             // a régi változat(ok) XP-jét átvesszük (összevont appnál összeadjuk)
+        [].concat(cfg.legacy).forEach(L => {
+          try { const o = JSON.parse(localStorage.getItem(L.key)); if (o) DB.xp += Math.max(0, Math.round(L.xp(o)) || 0); } catch (e) { }
+        });
       }
     } catch (e) { }
     if (cfg.modes && !cfg.modes.some(m => m.id === DB.mode)) DB.mode = cfg.modes[0].id;

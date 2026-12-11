@@ -13,12 +13,28 @@ assets/
   js/core.js               közös motor: felület, játékmenet, pontozás, XP, csillagok, jelvények, mentés
   js/math.js               közös segédfüggvények: véletlen, tört, gyök, binom, számválasz ellenőrzése
   js/apps.js               AZ APPOK LISTÁJA (ebből készül a főoldal)
+  js/lib/                  újrahasznosítható számolókönyvtárak (bármelyik app betöltheti):
+    polinom.js             K.Poly  – polinomok beolvasása, kiírása; kibontott, szorzatalak és algebrai tört ellenőrzése
+    kifejezes.js           K.Expr  – racionális kifejezések (törtek, gyökök) beolvasása, értéke, egyenlősége
+    egyenlet.js            K.Eq    – másodfokú egyenlet megoldása, gyökök és gyöktényezős alak ellenőrzése
+    grafikon.js            K.Graph – parabola és kis grafikonok SVG-ben
+    kombinatorika.js       K.Comb  – faktoriális, binomiális együttható, kombinatorikai kifejezések
 apps/
-  <app-id>/index.html      egyforma váz: betölti a közös fájlokat és az app.js-t
-  <app-id>/app.js          az app TARTALMA: témák, feladatgenerátorok, elmélet
+  <app-id>/index.html      egyforma váz: betölti a közös fájlokat, a szükséges lib-eket és az app fájljait
+  <app-id>/elmelet.js      az elméleti összefoglalók (K.mod.TH …)
+  <app-id>/feladatok.js    a feladatgenerátorok (K.mod.GEN …), több típusnál több fájl is lehet
+  <app-id>/app.js          az összeállítás: témák, csoportok, jelvények, K.app({...})
   _sablon/                 kiinduló minta új apphoz (nem szerepel a főoldalon)
 <régi-mappa>/app.html      átirányítás az új helyre (a régi linkek miatt)
 ```
+
+Az app fájljai a `K.mod` névtéren keresztül adják át egymásnak a tartalmat, ezért a betöltési
+sorrend: `math.js`, `core.js`, lib-ek, `elmelet.js`, `feladatok.js`, végül `app.js`.
+Ami több appban is kellhet (beolvasás, ellenőrzés, ábra), az a `assets/js/lib` mappába kerül.
+
+**Átfedések elkerülése:** egy tananyagrész egy helyen szerepeljen. A hatványozás teljes anyaga
+(együtthatós és betűs kitevős alakokkal) a Hatványozás appban van, a nevezetes azonosságok és a
+szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak a gyökös alakokkal foglalkozik.
 
 ## Közös követelmények (minden appra érvényes)
 
@@ -42,8 +58,9 @@ apps/
 ## Új app készítése
 
 1. Másold le az `apps/_sablon` mappát, például `apps/szamtani-sorozat` néven.
-2. Az `index.html`-ben írd át a `<title>` sort.
-3. Az `app.js`-ben add meg a témákat (lásd lent és a sablon kommentjeit).
+2. Az `index.html`-ben írd át a `<title>` sort; ha lib kell, vedd fel a `<script>` sorok közé.
+3. Az `elmelet.js`-ben írd meg az elméletet, a `feladatok.js`-ben a generátorokat, az `app.js`-ben
+   állítsd össze a témákat (lásd lent és a sablon kommentjeit).
 4. Vedd fel az appot az `assets/js/apps.js` listába.
 5. Nyisd meg az appot, és a böngésző konzoljában futtasd: `K.selfTest()`.
    Üres listát kell kapnod: ez minden témára, szintre és módra legenerál 30 feladatot, és
@@ -61,10 +78,10 @@ apps/
 | `modes` | opcionális feladattípus-választó, pl. számokkal/betűkkel: `[{id, name}]` |
 | `guide` | opcionális módszertani útmutató a főoldal alján: `{title, html}` |
 | `badges` | opcionális saját jelvények: `{id, icon, name, desc, val: S => szám, goal}`; `S.stars(id)`, `S.tag(név)`, `S.st` |
-| `legacy` | régi mentés XP-jének átvétele: `{key, xp: o => o.xp}` |
+| `legacy` | régi mentés(ek) XP-jének átvétele: `[{key, xp: o => o.xp}, …]` (összeadódnak) |
 
 Egy **téma**: `{id, name, icon, example, theory, hint, gen(level, mode)}`.
-`mix: true` esetén a téma a többi témából válogat (vegyes feladatok); `special: true` esetén
+`mix: true` esetén a téma a többi témából válogat (vegyes feladatok; `pool: [id,…]` szűkíti a kört); `special: true` esetén
 kimarad a vegyes válogatásból.
 
 ### A feladat (amit a `gen` visszaad)
@@ -84,11 +101,13 @@ kimarad a vegyes válogatásból.
 
 ## Az appok
 
-| évf. | app | témakör |
+| évf. | app (mappa) | témakör |
 |---|---|---|
-| 9. | Polinommester | algebrai kifejezések, nevezetes azonosságok |
-| 9. | Hatványmester | hatványozás azonosságai (számokkal és betűkkel) |
-| 10. | Hatványvadász | hatványazonosságok és nevezetes azonosságok (feleletválasztós) |
-| 10. | Gyökvadász | négyzetgyök, gyöktelenítés |
-| 10. | Gyökkereső | másodfokú és visszavezethető egyenletek |
-| 10. | Kombi-Kaland | kombinatorika |
+| 9. | Algebrai kifejezések (`algebrai-kifejezesek`) | összevonás, zárójelfelbontás, szorzás, nevezetes azonosságok, szorzattá alakítás (kiemelés, csoportosítás, nevezetes azonosság), algebrai törtek (egyszerűsítés, szorzás, osztás) |
+| 9. | Hatványozás (`hatvanyozas`) | hatványozás azonosságai számokkal és betűkkel, negatív és nulla kitevő, együtthatós és betűs kitevős alakok |
+| 10. | Négyzetgyök (`negyzetgyok`) | négyzetgyök fogalma, azonosságai, kivitel, bevitel, gyöktelenítés |
+| 10. | Másodfokú egyenletek (`masodfoku-egyenletek`) | megoldóképlet, gyöktényezős alak, visszavezethető és négyzetgyökös egyenletek |
+| 10. | Kombinatorika (`kombinatorika`) | permutáció, variáció, kombináció |
+
+A korábbi nevek (Polinommester, Hatványmester, Hatványvadász, Gyökvadász, Gyökkereső, Kombi-Kaland)
+régi mappái átirányítanak az új helyre, és az ott gyűjtött XP átkerül az új appba.

@@ -1,36 +1,9 @@
-/* Kombi-Kaland – 10. évfolyam: kombinatorika (permutáció, variáció, kombináció)
-   Szöveges feladatok számválasszal, valamint típusfelismerő kihívás. */
+/* Kombinatorika – feladatgenerátorok. G: könnyű és közepes szint (adv = közepes),
+   G3: nehéz szint. Mindegyik {t: típus, q: szöveg, a: eredmény, e: magyarázat, h: tipp} objektumot ad. */
 (function () {
 'use strict';
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
-const F=n=>n<=1?1:n*F(n-1),C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
-const fmt=n=>n.toLocaleString('hu-HU');
-const bin=K.binom;
-const fr=K.frac;
-const sl=K.slots;
-const dn=n=>Array.from({length:n},(_,i)=>n-i);
-const kexp=(n,k)=>`${bin(n,k)} = ${fr(sl(dn(n).slice(0,k)),sl(dn(k)))} = ${fmt(C(n,k))}`;
-const NAMES=['Anna','Bence','Csilla','Dani','Emese','Feri','Gréta','Hunor','Ildi','Jani'];
-
-const T={
-pn:{n:'Ismétlés nélküli permutáció',ic:'🔀',f:'P<sub>n</sub> = n!',
- th:'<p><b>n különböző elem</b> összes sorrendje (mindet felhasználjuk, a sorrend számít).</p><p>Az első helyre n elem közül választhatunk, a másodikra n−1, … az utolsóra 1: n·(n−1)·…·1 = <b>n!</b> (n faktoriális). Megállapodás: 0! = 1.</p><p class="hint">Példa: 5 barát sorba állása: 5! = 120.</p>'},
-pr:{n:'Ismétléses permutáció',ic:'🔤',f:fr('n!','k<sub>1</sub>!·k<sub>2</sub>!·…·k<sub>r</sub>!'),
- th:'<p><b>n elem</b> sorba rendezése, ha vannak egyformák: az egyik fajtából k<sub>1</sub>, a másikból k<sub>2</sub> stb. (k<sub>1</sub>+k<sub>2</sub>+…=n).</p><p>Az egyforma elemek felcserélése nem ad új sorrendet, ezért az n!-t osztjuk az egyformák sorrendjeinek számával.</p><p class="hint">Példa: az ANNA szó betűi: 4!/(2!·2!) = 6.</p>'},
-vn:{n:'Ismétlés nélküli variáció',ic:'🥇',f:'V<sub>n</sub><sup>k</sup> = n·(n−1)·…·(n−k+1) = '+fr('n!','(n−k)!'),
- th:'<p>n különböző elemből <b>k darabot választunk úgy, hogy a sorrend számít</b>, és egy elemet legfeljebb egyszer használhatunk.</p><p>Az első helyre n, a másodikra n−1, … a k-adikra n−k+1 lehetőség van.</p><p class="hint">Példa: 10 versenyzőből a dobogó (1., 2., 3.): 10·9·8 = 720.</p>'},
-vr:{n:'Ismétléses variáció',ic:'🔁',f:'V<sub>n</sub><sup>k,i</sup> = n<sup>k</sup>',
- th:'<p>n féle elemből <b>k helyet töltünk ki, a sorrend számít, és egy elem többször is szerepelhet</b>.</p><p>Minden egyes helyre n lehetőség van, függetlenül a többitől: n·n·…·n = <b>n<sup>k</sup></b>.</p><p class="hint">Példa: 3 jegyű szám az 1,2,3,4 számjegyekből: 4<sup>3</sup> = 64.</p>'},
-kn:{n:'Ismétlés nélküli kombináció',ic:'🎯',f:'C<sub>n</sub><sup>k</sup> = '+bin('n','k')+' = '+fr('n!','k!·(n−k)!'),
- th:'<p>n különböző elemből <b>k darabot választunk úgy, hogy a sorrend NEM számít</b> (csak az számít, kik kerülnek be), ismétlés nélkül.</p><p>Ha a sorrend számítana, V<sub>n</sub><sup>k</sup> eset lenne, de minden k elemű csoportot k!-szor számoltunk: ezért osztunk k!-sal. Az '+bin('n','k')+' a <b>binomiális együttható</b> (n alatt a k).</p><p class="hint">Példa: lottó 5 a 90-ből: '+bin(90,5)+' = 43 949 268.</p>'}
-};
-const TR='<p><b>Tálcás felírás:</b> minden helyhez egy „tálcát” rajzolunk, beleírjuk, hányféle elem kerülhet oda, és a számokat összeszorozzuk.</p><div class="ex-box">';
-T.pn.th+=TR+sl([5,4,3,2,1])+' = 120</div>';
-T.vn.th+=TR+sl([10,9,8])+' = 720</div>';
-T.vr.th+=TR+sl([4,4,4])+' = 64</div>';
-T.kn.th+='<p><b>Tálcás felírás:</b> a variációk számát osztjuk a k elem sorrendjeinek számával.</p><div class="ex-box">'+kexp(5,3)+'</div>';
-const KEYS=Object.keys(T);
-
+const rnd=K.ri,pick=K.pick,bin=K.binom,fr=K.frac,sl=K.slots;
+const {F,C,fmt,dn,kexp,NAMES}=K.Comb;
 const G={
 pn(adv){const n=rnd(adv?5:4,8);
  if(!adv)return{t:'pn',q:pick([`${n} barát sorba áll a mozipénztárnál. Hányféle sorrendben állhatnak?`,`${n} különböző könyvet egymás mellé teszünk a polcon. Hányféleképpen tehetjük ezt meg?`,`Egy ${n} fős osztály ${n} különböző színű zászlót tűz ki egy sorban. Hányféle sorrend lehetséges?`,`${n} diák ül egy padsorban ${n} széken. Hányféle ülésrend lehetséges?`]),a:F(n),e:`<p>Minden helyre eggyel kevesebb elem közül választhatunk:</p><div class="ex-box">${sl(dn(n))} = ${n}! = ${fmt(F(n))}</div>`,h:'Mind a különböző elemet sorba rakjuk, a sorrend számít.'};
@@ -87,33 +60,5 @@ kn(){const f=rnd(5,10),g=rnd(4,9),k=rnd(3,4);
 };
 const gen=(t,level)=>level==3&&Math.random()<.65?G3[t]():G[t](level>=2);
 
-/* ---------- feladat egységes formában ---------- */
-const typeName=k=>`${T[k].ic} ${T[k].n}`;
-function make(t,level){
- const c=gen(t,level);
- return{type:'text',key:c.q,cap:'Számold ki! A kiszámított végeredményt számként írd be (pl. 120), ne műveletként (pl. 5!).',
-  q:`<span class="txt">${c.q}</span>`,input:{label:'Végeredmény',placeholder:'A kiszámított végeredmény…',inputmode:'numeric'},
-  check:K.numCheck(c.a,{integer:true,formatMsg:'Ez még nem a végeredmény! Számold ki az értéket, és számként írd be (pl. 120, nem 5!).'}),
-  answer:fmt(c.a),expected:String(c.a),hint:c.h,explain:c.e,note:`<p>Típus: <b>${T[c.t].n}</b></p>`,topic:c.t};
-}
-function classify(level){
- const c=gen(pick(KEYS),level);
- return{type:'choice',key:'cls'+c.q,cap:'Melyik típusba tartozik a feladat? Most nem kell számolni!',q:`<span class="txt">${c.q}</span>`,
-  options:KEYS.map(typeName),answer:typeName(c.t),optClass:'txt-opt',hint:'Mindet sorba rakjuk? → permutáció. Kiválasztunk néhányat, és számít a sorrend? → variáció. Nem számít a sorrend? → kombináció.',
-  explain:c.e+`<p>Eredmény: <b>${fmt(c.a)}</b></p>`};
-}
-const GUIDE=`<ol><li><b>Mindet sorba rakjuk?</b> → permutáció. Vannak egyforma elemek? Igen: <i>ismétléses</i>, nem: <i>ismétlés nélküli</i>.</li><li><b>Kiválasztunk néhányat, és a sorrend számít?</b> → variáció. Egy elem többször is szerepelhet? Igen: <i>ismétléses</i>, nem: <i>ismétlés nélküli</i>.</li><li><b>Kiválasztunk néhányat, és a sorrend nem számít?</b> → ismétlés nélküli kombináció.</li><li><b>Megkötés van?</b> (valaki biztosan bent van, nem lehet az első helyen stb.) → a kiemelt helyet/elemet kezeld először. <b>„Legalább egy”?</b> → gyakran egyszerűbb: összes − egyáltalán nincs.</li></ol>`;
-K.app({
- id:'kombi-kaland',title:'Kombi-Kaland',grade:10,icon:'🧭',subtitle:'kombinatorika gyakorló',
- intro:'Gyakorold a kombinatorikát szöveges feladatokkal! Könnyű: alapfeladatok; közepes: egy kiemelt feltétellel; nehéz: összetett feltételek, komplementer módszer.',
- legacy:{key:'kombi',xp:o=>o.xp},
- ranks:['Kezdő számolgató','Sorbaállító','Variálgató','Kombinátor','Faktoriális-mester','Kombinatorika-legenda'],
- footer:'Kerettanterv: NAT 2020 (10. évf., kombinatorika) · Érettségi: középszintű követelmények (sorba rendezések és kiválasztások száma, faktoriális, binomiális együttható)',
- guide:{title:'Hogyan döntsem el, melyik típus?',html:GUIDE},
- groups:[{name:'Sorba rendezés (permutáció)',topics:['pn','pr']},{name:'Kiválasztás',topics:['vn','vr','kn']},{name:'Kihívások',topics:['mix','cls']}],
- topics:[...KEYS.map(k=>({id:k,icon:T[k].ic,name:T[k].n,example:`<span class="m">${T[k].f}</span>`,theory:`<div class="ex-box">${T[k].f}</div>`+T[k].th,gen:l=>make(k,l)})),
-  {id:'mix',icon:'🎲',name:'Vegyes kör',mix:true,theory:'<p>Minden témából kapsz feladatot: neked kell felismerni a típust.</p>'+GUIDE},
-  {id:'cls',icon:'🕵️',name:'Típusfelismerő',special:true,example:'Nem számolsz, csak eldöntöd, melyik képlet kell.',gen:l=>classify(l),theory:'<p>Ebben a kihívásban nem kell számolnod, csak felismerni a feladat típusát.</p>'+GUIDE}],
- badges:[{id:'cls10',icon:'🧠',name:'Típusvadász',desc:'Szerezd meg a típusfelismerő 3 csillagát.',val:S=>S.stars('cls'),goal:3}]
-});
+K.mod.gen=gen;
 })();

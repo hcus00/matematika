@@ -6,6 +6,8 @@
 (function () {
   'use strict';
   const K = (window.K = window.K || {});
+  /* az éppen betöltött app részei (feladatok.js, elmelet.js) ide teszik, amit az app.js használ */
+  K.mod = K.mod || {};
 
   /* ---------- véletlen ---------- */
   K.ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));          // egész [a; b]

@@ -1,5 +1,6 @@
-/* Gyökvadász – 10. évfolyam: a négyzetgyök fogalma és azonosságai, gyöktelenítés.
-   Feleletválasztós feladatok számokkal és betűs kifejezésekkel, három szinten. */
+/* Négyzetgyök – feladatgenerátorok. Minden generátor {q, c, o, ex} objektumot ad:
+   kérdés, helyes válasz, lehetőségek, magyarázat. A számos (…n) és a betűs (…b)
+   változatok közül a mód választ; a szint (1–3) a tier() táblázatokon keresztül hat. */
 (function () {
 'use strict';
 let LVL=1;                                    /* az aktuális nehézségi szint (1–3) */
@@ -24,7 +25,7 @@ const gH=m0=>{const nm=isN(m0,.5),t=tier(nm?[[0,1],[2,0,1],[3,2]]:[[0,1],[2,3],[
  if(t==3){const k=R(2,4),e=R(2,3);return mk(`(${k}x)<sup>${e}</sup> =`,`${k**e}x<sup>${e}</sup>`,[`${k*e}x<sup>${e}</sup>`,`${k}x<sup>${e}</sup>`,`${k**e}x`,`${k**e}x<sup>${2*e}</sup>`],'Szorzat hatványozásánál mindkét tényezőt hatványozzuk – a számot is!')}
  const k=R(2,4),e=R(2,4);return mk(`(${fr('x',k)})<sup>${e}</sup> =`,fr(P('x',e),k**e),[fr(P('x',e),k*e),fr(P('x',e),k),fr('x',k**e)],'Tört hatványozásánál a számlálót és a nevezőt is hatványozzuk.')};
 
-const gN=m0=>{const nm=isN(m0,.5),t=nm?tier([[4],[3,4],[5,3]]):tier([[0,1,2],[2,6],[7,8,6]]),a=R(2,7),x2=pw('x',2);
+const gN=m0=>{const nm=isN(m0,.5),t=nm?tier([[4],[3,4],[5,3]]):tier([[8],[7],[7,8]]),a=R(2,7),x2=pw('x',2);
  if(t==0)return mk(`(x+${a})<sup>2</sup> =`,`${x2}+${2*a}x+${a*a}`,[`${x2}+${a*a}`,`${x2}+${2*a}x−${a*a}`,`${x2}+${a}x+${a*a}`,`${x2}+${2*a}x+${a}`],'(a+b)² = a² + 2ab + b² – a középső tagot ne felejtsd el!');
  if(t==1)return mk(`(x−${a})<sup>2</sup> =`,`${x2}−${2*a}x+${a*a}`,[`${x2}−${a*a}`,`${x2}+${2*a}x+${a*a}`,`${x2}−${2*a}x−${a*a}`,`${x2}−${a}x+${a*a}`],'(a−b)² = a² − 2ab + b²; az utolsó tag mindig pozitív.');
  if(t==2)return mk(`(x+${a})(x−${a}) =`,`${x2}−${a*a}`,[`${x2}+${a*a}`,`${x2}−${2*a}x+${a*a}`,`${x2}−${2*a}`,`${x2}+${2*a}x−${a*a}`],'(a+b)(a−b) = a² − b²; a középső tagok kiesnek.');
@@ -104,44 +105,6 @@ const gGb=()=>{const k=LVL==1?1:R(1,3),mi=Math.random()<.5,sg=mi?'+':'−',op=mi
  return mk(`${fr(k,sq('x')+(mi?'−':'+')+sq('y'))} =${cd('x, y ≥ 0, a nevező ≠ 0')}`,fr(nk(k,sq('x')+sg+sq('y')),'x−y'),[fr(nk(k,sq('x')+op+sq('y')),'x−y'),fr(nk(k,sq('x')+sg+sq('y')),'x+y'),fr(nk(k,sq('x')+sg+sq('y')),sq('x−y')),fr(nk(k,sq('x')+sg+sq('y')),'y−x')],`Bővíts a konjugálttal (${sq('x')}${sg}${sq('y')}): az új nevező x − y.`)};
 const gF=m=>isN(m,.7)?gFn():gFb(),gA=m=>isN(m,.7)?gAn():gAb(),gK=m=>isN(m,.7)?gKn():gKb(),gB=m=>isN(m,.7)?gBn():gBb(),gE=m=>isN(m,.7)?gEn():gEb(),gG=m=>isN(m,.7)?gGn():gGb();
 
-const F=x=>`<div class="rule">${x}</div>`,W=x=>`<div class="warn">${x}</div>`;
-const TOP=[
-{id:'hat',ic:'⚡',nm:'Hatványozás azonosságai',g:gH,th:`<h3>Azonos alapú hatványok</h3>${F(`a<sup>n</sup> · a<sup>m</sup> = a<sup>n+m</sup> &nbsp; | &nbsp; ${fr('a<sup>n</sup>','a<sup>m</sup>')} = a<sup>n−m</sup> (a≠0) &nbsp; | &nbsp; (a<sup>n</sup>)<sup>m</sup> = a<sup>n·m</sup>`)}<h3>Azonos kitevőjű hatványok</h3>${F(`(a·b)<sup>n</sup> = a<sup>n</sup>·b<sup>n</sup> &nbsp; | &nbsp; (${fr('a','b')})<sup>n</sup> = ${fr('a<sup>n</sup>','b<sup>n</sup>')} (b≠0)`)}<p>Példa: x<sup>5</sup>·x<sup>2</sup> = x<sup>7</sup>, (x<sup>3</sup>)<sup>4</sup> = x<sup>12</sup>, (2x)<sup>3</sup> = 8x<sup>3</sup>, ${fr('x<sup>6</sup>','x<sup>2</sup>')} = x<sup>4</sup>, ${fr('2<sup>5</sup>','2<sup>2</sup>')} = 2<sup>3</sup> = 8.</p>${W('Gyakori hiba: szorzásnál a kitevőket összeadjuk, hatványozásnál szorozzuk. Szorzat hatványozásánál a számot is hatványozni kell: (2x)³ ≠ 2x³.')}`},
-{id:'nev',ic:'🧮',nm:'Nevezetes azonosságok',g:gN,th:`${F(`(a+b)² = a² + 2ab + b² <br>(a−b)² = a² − 2ab + b² <br>(a+b)(a−b) = a² − b²`)}<h3>Gyökös példák</h3><p>(${sq(3)}+1)² = 3 + 2${sq(3)} + 1 = 4 + 2${sq(3)}</p><p>(${sq(5)}+${sq(2)})(${sq(5)}−${sq(2)}) = 5 − 2 = 3</p><p>Betűs példa (x, y ≥ 0): (${sq('x')}+${sq('y')})² = x + y + 2${sq('xy')}; &nbsp; (${sq('x')}+${sq('y')})(${sq('x')}−${sq('y')}) = x − y.</p>${W('A (√a)² = a miatt a négyzetre emelés után a gyök eltűnik; a kétszeres szorzat (2ab) viszont gyökös marad. Az összeg és különbség szorzata gyöktelen!')}`},
-{id:'fog',ic:'🌱',nm:'A négyzetgyök fogalma',g:gF,th:`<p>Az <b>a ≥ 0</b> szám négyzetgyöke az a <b>nemnegatív</b> szám, amelynek négyzete a.</p>${F(`${sq('a')} ≥ 0 &nbsp; | &nbsp; (${sq('a')})² = a (a≥0) &nbsp; | &nbsp; ${sq('a²')} = |a|`)}<p>Példa: ${sq(49)} = 7, ${sq('(−5)<sup>2</sup>')} = ${sq(25)} = 5, ${sq(fr(9,16))} = ${fr(3,4)}.</p><p>Betűs kifejezésekkel: ${sq('x²')} = |x|, tehát ha x ≥ 0, akkor ${sq('x²')} = x; ha x < 0, akkor ${sq('x²')} = −x. A ${sq('x')} csak x ≥ 0 esetén értelmezett.</p>${W(`Negatív számból nincs valós négyzetgyök: ${sq('−4')} nem értelmezhető. A √25 értéke 5 (nem ±5)!`)}`},
-{id:'az',ic:'🔗',nm:'Négyzetgyökvonás azonosságai',g:gA,th:`<p>Ha a ≥ 0 és b ≥ 0 (osztásnál b > 0):</p>${F(`${sq('a')}·${sq('b')} = ${sq('a·b')} &nbsp; | &nbsp; ${fr(sq('a'),sq('b'))} = ${sq(fr('a','b'))}`)}<p>Példa: ${sq(2)}·${sq(18)} = ${sq(36)} = 6; &nbsp; ${fr(sq(12),sq(3))} = ${sq(4)} = 2.</p><p>Betűs példa (x, y ≥ 0): ${sq('x')}·${sq('y')} = ${sq('xy')}; &nbsp; ${fr(sq('8x'),sq('2x'))} = ${sq(4)} = 2 (x > 0).</p>${W(`Összegre és különbségre nincs ilyen szabály: ${sq('a+b')} ≠ ${sq('a')}+${sq('b')}. Pl. ${sq('9+16')} = 5, de ${sq(9)}+${sq(16)} = 7.`)}`},
-{id:'ki',ic:'⬆️',nm:'Kivitel a gyökjel elé',g:gK,th:`<p>Keresd a gyökjel alatt a legnagyobb négyzetszám osztót:</p>${F(`${sq('k²·n')} = k·${sq('n')}`)}<p>Példa: ${sq(72)} = ${sq('36·2')} = 6${sq(2)}; &nbsp; ${sq(75)} = 5${sq(3)}.</p><p>Összevonás: csak <b>hasonló</b> gyököket lehet összeadni: ${sq(8)}+${sq(18)} = 2${sq(2)}+3${sq(2)} = 5${sq(2)}.</p><p>Betűs példa (x, y ≥ 0): ${sq('x²y')} = x${sq('y')}; &nbsp; ${sq('12x²')} = 2x${sq(3)}; &nbsp; ${sq('x³')} = x${sq('x')}.</p>${W(`Gyakori hiba: ${sq(72)} ≠ 36${sq(2)} – a négyzetszám gyöke kerül ki, nem maga a négyzetszám.`)}`},
-{id:'be',ic:'⬇️',nm:'Bevitel a gyökjel alá',g:gB,th:`<p>A gyökjel elé írt pozitív szám négyzetre emelve kerül a gyökjel alá:</p>${F(`k·${sq('n')} = ${sq('k²·n')} (k ≥ 0)`)}<p>Példa: 3${sq(5)} = ${sq('9·5')} = ${sq(45)}.</p><p><b>Összehasonlítás:</b> 3${sq(5)} és 2${sq(11)} közül melyik a nagyobb? 3${sq(5)} = ${sq(45)}, 2${sq(11)} = ${sq(44)}, tehát 3${sq(5)} a nagyobb.</p><p>Betűs példa (x, y ≥ 0): x${sq('y')} = ${sq('x²y')}; &nbsp; 3x${sq(2)} = ${sq('18x²')}.</p>${W(`Gyakori hiba: 3${sq(5)} ≠ ${sq(15)} – a 3-at négyzetre kell emelni (9·5).`)}`},
-{id:'e1',ic:'✂️',nm:'Gyöktelenítés – egy tag',g:gE,th:`<p>Bővítsd a törtet a nevezőben álló gyökkel:</p>${F(`${fr('a',sq('b'))} = ${fr('a',sq('b'))}·${fr(sq('b'),sq('b'))} = ${fr(`a${sq('b')}`,'b')}`)}<p>Példa: ${fr(6,sq(3))} = ${fr(`6${sq(3)}`,3)} = 2${sq(3)}.</p><p>Ha a nevező p·${sq('b')} alakú, itt is ${sq('b')}-vel bővítünk: ${fr(4,`2${sq(3)}`)} = ${fr(`4${sq(3)}`,6)} = ${fr(`2${sq(3)}`,3)}.</p><p>Betűs példa (y > 0): ${fr('x',sq('y'))} = ${fr(`x${sq('y')}`,'y')}; &nbsp; ${fr(sq('x'),sq('y'))} = ${fr(sq('xy'),'y')} (x ≥ 0).</p>${W('Mindig egyszerűsíts a végén, és ellenőrizd, hogy a nevezőben már nincs gyök.')}`},
-{id:'e2',ic:'🪄',nm:'Gyöktelenítés – két tag',g:gG,th:`<p>Bővítsd a nevező <b>konjugáltjával</b> (ugyanaz a két tag, de ellenkező előjellel), és használd az (a+b)(a−b) = a²−b² azonosságot:</p>${F(`${fr(1,`${sq('a')}−b`)} = ${fr(`${sq('a')}+b`,`(${sq('a')}−b)(${sq('a')}+b)`)} = ${fr(`${sq('a')}+b`,'a − b²')}`)}<p>Példa: ${fr(4,`${sq(5)}−1`)} = ${fr(`4(${sq(5)}+1)`,'5−1')} = ${sq(5)}+1.</p><p>Két gyökös tagnál: ${fr(6,`${sq(5)}+${sq(2)}`)} = ${fr(`6(${sq(5)}−${sq(2)})`,'5−2')} = 2${sq(5)}−2${sq(2)}.</p><p>Betűs példa (x ≥ 0, x ≠ 1): ${fr(1,`${sq('x')}−1`)} = ${fr(`${sq('x')}+1`,'x−1')}; &nbsp; ${fr(1,`${sq('x')}−${sq('y')}`)} = ${fr(`${sq('x')}+${sq('y')}`,'x−y')}.</p>${W('A nevezőben az előjelet váltsd meg, a számlálóban pedig a teljes számlálót szorozd (zárójel!).')}`}
-];
-
-/* ---------- feladat egységes formában ---------- */
-const HINT={hat:'Szorzásnál a kitevők összeadódnak, osztásnál kivonódnak, hatványozásnál szorzódnak.',
- nev:'(a+b)² = a² + 2ab + b², (a−b)² = a² − 2ab + b², (a+b)(a−b) = a² − b²; és (√a)² = a.',
- fog:'A √a az a nemnegatív szám, amelynek négyzete a. Negatív számból nincs valós négyzetgyök.',
- az:'√a·√b = √(ab) és √a / √b = √(a/b), ha a, b ≥ 0. Összegre nincs ilyen szabály!',
- ki:'Keresd a gyökjel alatt a legnagyobb négyzetszám osztót: √(k²·n) = k·√n.',
- be:'A gyökjel elé írt szám négyzetre emelve kerül a gyökjel alá: k·√n = √(k²·n).',
- e1:'Bővítsd a törtet a nevezőben álló gyökkel, majd egyszerűsíts.',
- e2:'Bővítsd a nevező konjugáltjával, és használd az (a+b)(a−b) = a² − b² azonosságot.'};
-function make(t,level,mode){
- LVL=level;const r=t.g(mode);
- const prose=/^[A-ZÁÉÍÓÖŐÚÜŰ]/.test(r.q);
- return{type:'choice',key:r.q,cap:prose?'Válaszd ki a helyes választ!':'Válaszd ki a helyes eredményt!',
-  q:prose?`<span class="txt">${r.q}</span>`:r.q,options:r.o,answer:r.c,explain:`<p>${r.ex}</p>`};
-}
-K.app({
- id:'gyokvadasz',title:'Gyökvadász',grade:10,icon:'🌱',subtitle:'négyzetgyökvonás gyakorlása',
- intro:'Gyakorold a négyzetgyökvonást a fogalomtól a gyöktelenítésig! Felül választhatsz: vegyes (főleg számos), csak számos vagy csak betűs feladatok.',
- legacy:{key:'gyokvadasz',xp:o=>o.xp},
- ranks:['Magocska','Hajtás','Csemete','Fiatal fa','Terebélyes tölgy','Gyökmester'],
- modes:[{id:'mix',name:'Vegyes'},{id:'n',name:'Csak számok'},{id:'b',name:'Csak betűs'}],
- modeNote:'Betűs feladatoknál a gyökjel alatti változók nemnegatívak, a nevezők nem nullák.',
- groups:[{name:'Ismétlés',topics:['hat','nev']},{name:'A négyzetgyök',topics:['fog','az','ki','be']},{name:'Gyöktelenítés',topics:['e1','e2']},{name:'Dolgozat előtt',topics:['mix']}],
- topics:[...TOP.map(t=>({id:t.id,icon:t.ic,name:t.nm,hint:HINT[t.id],theory:t.th,gen:(l,m)=>make(t,l,m)})),
-  {id:'mix',icon:'🎲',name:'Vegyes kihívás',mix:true,pool:['fog','az','ki','be','e1','e2'],
-   theory:'<p>Feladatok a négyzetgyökös témákból vegyesen. Mielőtt választasz, gondold végig:</p><ol><li>Értelmezhető-e a kifejezés (nem negatív-e a gyök alatt)?</li><li>Szorzat vagy hányados gyöke? → azonosságok. Összeg gyöke? → tagonként <b>nem</b> vonható gyök.</li><li>Van négyzetszám osztó? → kivitel a gyökjel elé.</li><li>Gyök van a nevezőben? → gyöktelenítés (egy tagnál a gyökkel, két tagnál a konjugálttal bővíts).</li></ol>'}],
- badges:[{id:'gyt',icon:'🪄',name:'Gyöktelenítő',desc:'Szerezd meg mindkét gyöktelenítéses téma összes csillagát.',val:S=>S.stars('e1')+S.stars('e2'),goal:6}]
-});
+K.mod.setLevel=l=>{LVL=l};
+K.mod.gen={nev:gN,fog:gF,az:gA,ki:gK,be:gB,e1:gE,e2:gG};
 })();
