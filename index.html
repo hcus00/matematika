@@ -16,6 +16,7 @@
     <h1>Matek appok</h1>
     <p>Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszint). Válassz évfolyamot, és gyakorolj!</p>
   </header>
+  <section class="dash" id="dash" aria-label="Haladásod"></section>
   <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
   <main id="main"></main>
   <footer class="app-foot">Minden app ugyanúgy működik: témák elmélettel, három nehézségi szint, 8 feladatos körök, lépésenkénti megoldás. A haladás ebben a böngészőben mentődik.</footer>
@@ -24,14 +25,26 @@
 (function () {
   const GRADES = [9, 10, 11, 12];
   let current = 'all';
-  const progress = id => {                       /* az app mentéséből: XP és csillagok */
-    try {
-      const s = JSON.parse(localStorage.getItem('matek:' + id));
-      if (!s) return '';
-      const stars = Object.values(s.lv || {}).reduce((a, o) => a + Object.keys(o).length, 0);
-      return `<span class="stars">★</span> ${stars} csillag · ${s.xp} XP`;
-    } catch (e) { return ''; }
-  };
+  const LEVELS = ['Könnyű', 'Közepes', 'Nehéz'];
+  const load = id => { try { return JSON.parse(localStorage.getItem('matek:' + id)); } catch (e) { return null; } };
+  const starsOf = s => Object.values(s.lv || {}).reduce((a, o) => a + Object.keys(o).length, 0);
+  const progress = s => s ? `<span class="stars">★</span> ${starsOf(s)}${s.total ? '/' + s.total : ''} csillag · ${s.xp} XP` : '';
+  const ring = s => s && s.total ? K.ring(starsOf(s) / s.total, `${starsOf(s)} csillag a ${s.total}-ből`) : '';
+  function dash() {                              /* folytatás + napi cél */
+    let last = null;
+    APPS.forEach(a => { const s = load(a.id); if (s && s.last && (!last || s.last.at > last.s.last.at)) last = { a, s }; });
+    const d = K.daily.get(), G = K.daily.goal;
+    const cont = last ? `<a class="card continue acc acc-${last.a.accent || 'indigo'}" href="apps/${last.a.id}/index.html#t=${encodeURIComponent(last.s.last.t)}&l=${last.s.last.l}">
+        ${K.ico(last.a.icon)}<div><span class="muted small">Folytasd, ahol abbahagytad</span><b class="big">${last.s.last.name}</b>
+        <span class="muted small">${last.a.title} · ${LEVELS[last.s.last.l - 1].toLowerCase()} szint</span></div><span class="btn">Folytatás →</span></a>`
+      : `<div class="card">${K.ico('pi')}<div><b class="big">Kezdjük!</b><span class="muted small">Válassz lent egy appot és egy témát. Ha legközelebb visszajössz, innen folytathatod.</span></div></div>`;
+    const goal = `<div class="card"><span class="flame-tile ${d.streak ? '' : 'off'}">${K.svg('flame')}</span><div>
+        <span class="muted small">Mai cél: ${G} kör gyakorlás</span>
+        <b class="big">${d.done ? 'Teljesítve! 🎉' : `${d.rounds}/${G} kör`}</b>
+        <span class="goal-dots" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < d.rounds ? 'on' : ''}"></i>`).join('')}</span>
+        <span class="muted small">${d.streak ? `${d.streak} napos sorozat${d.done ? '' : ' – ma se szakítsd meg!'}` : 'Teljesítsd a célt egymás utáni napokon, és nő a sorozatod.'}</span></div></div>`;
+    document.getElementById('dash').innerHTML = cont + goal;
+  }
   function render() {
     const tabs = document.getElementById('tabs'), main = document.getElementById('main');
     const tab = (label, val, n) => `<button class="tab" data-g="${val}" aria-current="${val === current ? 'page' : 'false'}">${label}${n === null ? '' : `<span class="count">${n}</span>`}</button>`;
@@ -40,16 +53,17 @@
       const list = APPS.filter(a => a.grade === g);
       return `<section class="sec"><h2>${g}. évfolyam</h2><div class="grid">${list.length ? list.map(a => `
         <a class="card app-card acc acc-${a.accent || 'indigo'}" href="apps/${a.id}/index.html">
-          ${K.ico(a.icon)}<h3>${a.title}</h3><span class="tag">${a.tema}</span>
-          <p>${a.desc}</p><span class="prog">${progress(a.id)}</span><span class="go">Megnyitás →</span></a>`).join('')
+          <div class="card-top">${K.ico(a.icon)}${ring(load(a.id))}</div><h3>${a.title}</h3><span class="tag">${a.tema}</span>
+          <p>${a.desc}</p><span class="prog">${progress(load(a.id))}</span><span class="go">Megnyitás →</span></a>`).join('')
         : '<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik!</div>'}</div></section>`;
     }).join('');
+    K.fitIcons(main);
   }
   document.getElementById('tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b) return;
     current = b.dataset.g === 'all' ? 'all' : +b.dataset.g; render();
   });
-  render();
+  dash(); render(); K.fitIcons();
 })();
 </script>
 </body>

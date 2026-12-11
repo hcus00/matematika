@@ -52,6 +52,11 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 - **Motiváció**: XP (szinttől függő alap + sorozatbónusz), 6 rang, csillagok, közös és appra jellemző
   jelvények, napi sorozat.
 - **Mentés**: a böngészőben (`localStorage`, kulcs: `matek:<app-id>`); a haladás törölhető.
+- **Haladás és visszatérés**: a főoldalon minden app kártyáján kör alakú haladásjelző (megszerzett / összes csillag),
+  „Folytasd, ahol abbahagytad” kártya (az utoljára gyakorolt témát nyitja meg: `apps/<id>/index.html#t=<téma>&l=<szint>`),
+  és közös napi cél (2 kör naponta, egymás utáni napokon nő a sorozat; kulcs: `matek:napi`).
+- **Hibajavítás**: a kör végén a rossz vagy fél pontos feladatok listája a helyes válasszal, és egy „Gyakorold újra,
+  amit elrontottál” gomb: rövid hibajavító kör új feladatokkal ugyanazokból a témákból, ugyanazon a szinten (XP jár érte, csillag nem).
 - **Hozzáférhetőség**: billentyűzettel kezelhető (Enter = ellenőrzés vagy tovább), látható fókusz,
   `aria` címkék, mobilon is használható, világos és sötét téma, csökkentett mozgás támogatása.
 - **Matematikai jelölés**: tört, gyökjel, hatvány, binomiális együttható egységes megjelenítéssel;
