@@ -4,91 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matek appok – főoldal</title>
-<style>
-:root{--bg:#f6f7fb;--surface:#fff;--text:#1d2433;--muted:#5d6678;--line:#e1e5ef;--accent:#4f46e5;--accent-soft:#eceafd;--shadow:0 2px 10px rgba(30,40,80,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--surface:#1b1f2b;--text:#eceef5;--muted:#9aa3b8;--line:#2b3144;--accent:#8b85ff;--accent-soft:#272a45;--shadow:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12141c;--surface:#1b1f2b;--text:#eceef5;--muted:#9aa3b8;--line:#2b3144;--accent:#8b85ff;--accent-soft:#272a45;--shadow:none;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-.wrap{max-width:900px;margin:0 auto;padding:32px 20px 48px}
-header{text-align:center;margin-bottom:28px}
-.logo{font-size:44px;line-height:1}
-h1{margin:8px 0 4px;font-size:clamp(26px,5vw,36px)}
-header p{margin:0;color:var(--muted)}
-.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.tab{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 20px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center}
-.tab:hover{border-color:var(--accent)}
-.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.count{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px}
-.tab[aria-selected="true"] .count{background:rgba(255,255,255,.25);color:#fff}
-.sec{margin-bottom:32px}
-.sec h2{font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
-.sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
-a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.icon{font-size:34px}
-.card h3{margin:0;font-size:19px}
-.card p{margin:0;color:var(--muted);font-size:14px;flex:1}
-.go{color:var(--accent);font-weight:600;font-size:14px}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px;padding:24px 20px}
-</style>
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/core.js"></script>
+<script src="assets/js/apps.js"></script>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="logo">📐</div>
-  <h1>Matek appok</h1>
-  <p>Válassz évfolyamot, és gyakorolj!</p>
-</header>
-<div class="tabs" role="tablist" id="tabs"></div>
-<main id="main"></main>
+<div class="page">
+  <div class="top-right"><script>document.write(K.themeButton())</script></div>
+  <header class="hero">
+    <div class="logo" aria-hidden="true">📐</div>
+    <h1>Matek appok</h1>
+    <p>Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszint). Válassz évfolyamot, és gyakorolj!</p>
+  </header>
+  <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
+  <main id="main"></main>
+  <footer class="app-foot">Minden app ugyanúgy működik: témák elmélettel, három nehézségi szint, 8 feladatos körök, lépésenkénti megoldás. A haladás ebben a böngészőben mentődik.</footer>
 </div>
 <script>
-/* ÚJ APP HOZZÁADÁSA: másolj be egy új sort ide.
-   grade: 9–12, title, desc, folder (az app mappája, ékezet nélkül), icon (emoji)
-   Az app a főoldal melletti mappában van: <folder>/app.html */
-const APPS = [
-  {grade:9, title:"Hatványmester", desc:"Hatványozás gyakorlása feladatokkal.", folder:"hatvanymester", icon:"⚡"},
-  {grade:10, title:"Kombi-Kaland", desc:"Kombinatorika gyakorló: permutáció, variáció, kombináció kalandos feladatokkal.", folder:"kombi-kaland", icon:"🧭"},
-  {grade:10, title:"Hatványvadász", desc:"A hatványozás azonosságainak gyakorlása játékos formában.", folder:"hatvanyvadasz", icon:"🎯"},
-  {grade:10, title:"Gyökvadász", desc:"Négyzetgyökös feladatok gyakorlása játékos formában.", folder:"gyokvadasz", icon:"🌱"},
-  {grade:9, title:"Polinommester", desc:"Polinomműveletek, nevezetes azonosságok.", folder:"polinommester", icon:"🐣"},
-  {grade:10, title:"Gyökkereső", desc:"Másodfokú egyenletek gyakorlása feladatokkal.", folder:"gyokkereso", icon:"🔍"},
-];
-const GRADES=[9,10,11,12];
-let current='all';
-const tabs=document.getElementById('tabs'),main=document.getElementById('main');
-function chip(label,val,n){
-  const b=document.createElement('button');
-  b.className='tab';b.setAttribute('role','tab');
-  b.setAttribute('aria-selected',val===current);
-  b.innerHTML=label+(n===null?'':' <span class="count">'+n+'</span>');
-  b.onclick=()=>{current=val;render()};
-  tabs.appendChild(b);
-}
-function render(){
-  tabs.innerHTML='';
-  chip('Mind','all',null);
-  GRADES.forEach(g=>chip(g+'. évfolyam',g,APPS.filter(a=>a.grade===g).length));
-  main.innerHTML='';
-  GRADES.filter(g=>current==='all'||g===current).forEach(g=>{
-    const sec=document.createElement('section');sec.className='sec';
-    sec.innerHTML='<h2>'+g+'. évfolyam</h2>';
-    const grid=document.createElement('div');grid.className='grid';
-    const list=APPS.filter(a=>a.grade===g);
-    if(!list.length) grid.innerHTML='<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik! 🚧</div>';
-    list.forEach(a=>{
-      const el=document.createElement('a');
-      el.className='card';el.href=a.folder+'/app.html';
-      el.innerHTML='<div class="icon">'+a.icon+'</div><h3>'+a.title+'</h3><p>'+a.desc+'</p><span class="go">Megnyitás →</span>';
-      grid.appendChild(el);
-    });
-    sec.appendChild(grid);main.appendChild(sec);
+(function () {
+  const GRADES = [9, 10, 11, 12];
+  let current = 'all';
+  const progress = id => {                       /* az app mentéséből: XP és csillagok */
+    try {
+      const s = JSON.parse(localStorage.getItem('matek:' + id));
+      if (!s) return '';
+      const stars = Object.values(s.lv || {}).reduce((a, o) => a + Object.keys(o).length, 0);
+      return `⭐ ${stars} csillag · ${s.xp} XP`;
+    } catch (e) { return ''; }
+  };
+  function render() {
+    const tabs = document.getElementById('tabs'), main = document.getElementById('main');
+    const tab = (label, val, n) => `<button class="tab" data-g="${val}" aria-current="${val === current ? 'page' : 'false'}">${label}${n === null ? '' : `<span class="count">${n}</span>`}</button>`;
+    tabs.innerHTML = tab('Mind', 'all', null) + GRADES.map(g => tab(g + '. évfolyam', g, APPS.filter(a => a.grade === g).length)).join('');
+    main.innerHTML = GRADES.filter(g => current === 'all' || g === current).map(g => {
+      const list = APPS.filter(a => a.grade === g);
+      return `<section class="sec"><h2>${g}. évfolyam</h2><div class="grid">${list.length ? list.map(a => `
+        <a class="card app-card" href="apps/${a.id}/index.html">
+          <span class="icon" aria-hidden="true">${a.icon}</span><h3>${a.title}</h3><span class="tag">${a.tema}</span>
+          <p>${a.desc}</p><span class="prog">${progress(a.id)}</span><span class="go">Megnyitás →</span></a>`).join('')
+        : '<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik! 🚧</div>'}</div></section>`;
+    }).join('');
+  }
+  document.getElementById('tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    current = b.dataset.g === 'all' ? 'all' : +b.dataset.g; render();
   });
-}
-render();
+  render();
+})();
 </script>
 </body>
 </html>
