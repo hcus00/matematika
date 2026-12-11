@@ -72,6 +72,7 @@ svg.i .thin { stroke-width: 1.3; opacity: .55; }
   vertical-align: middle; letter-spacing: -.02em; padding: 0 3px;
 }
 .ico-tile svg.i { width: 26px; height: 26px; vertical-align: 0; }
+.ico-tile .gi { display: inline-block; flex: none; transform-origin: center; line-height: 1.15; }
 .ico-tile.g-sm { font-size: 19px; }
 .ico-tile.g-xs { font-size: 15.5px; letter-spacing: -.04em; }
 .ico-tile sup, .ico-tile sub { font-size: .72em; }
@@ -232,6 +233,37 @@ svg.i .thin { stroke-width: 1.3; opacity: .55; }
 .result-stars.fresh .stars { display: inline-block; animation: star-pop .7s ease-out .55s both; }
 @keyframes star-pop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); } }
 
+/* ---------- folytatás, hibák, napi cél, haladásjelző ---------- */
+.continue { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; border-left: 4px solid var(--accent); }
+.continue > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.continue b { font-size: 17px; }
+.misses { margin-top: 14px; }
+.misses summary { cursor: pointer; font-weight: 650; }
+.misses ol { padding-left: 22px; margin: 10px 0 0; }
+.misses li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.misses li:last-child { border-bottom: 0; }
+.miss-q { font-family: var(--math); font-size: 20px; line-height: 1.8; overflow-x: auto; }
+.miss-q .txt { font: 15px/1.5 system-ui, sans-serif; display: block; }
+.miss-a { color: var(--muted); font-size: 14px; }
+.daily-note svg.i { color: var(--warn); }
+.ring { position: relative; display: inline-flex; width: 48px; height: 48px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 4.5; }
+.ring .ring-bg { stroke: var(--surface-2); }
+.ring .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .6s; }
+.ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11.5px; }
+.dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 0 0 8px; }
+.dash .card { display: flex; align-items: center; gap: 14px; }
+.dash .card > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dash b.big { font-size: 18px; }
+.goal-dots { display: inline-flex; gap: 5px; margin-top: 4px; }
+.goal-dots i { width: 22px; height: 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); }
+.goal-dots i.on { background: var(--ok); border-color: var(--ok); }
+.flame-tile { flex: none; width: 48px; height: 48px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: var(--warn-soft); color: var(--warn); }
+.flame-tile svg.i { width: 28px; height: 28px; }
+.flame-tile.off { filter: grayscale(1); opacity: .5; }
+.app-card .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+
 /* ---------- jelvények ---------- */
 .badges { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .badges li { display: flex; gap: 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 12px 14px; }
@@ -325,3 +357,7 @@ a.app-card:hover { transform: translateY(-3px); border-color: var(--accent); box
   .card { box-shadow: none; border: 0; padding: 0; break-inside: avoid-page; }
   .rule, .ex, .warn { break-inside: avoid; }
 }
+a.continue { text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+a.continue:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30, 40, 80, .12); }
+.dash .continue { margin: 0; }
+.ring svg circle { fill: none; }   /* a grafikonok pontstílusa ne hasson a haladásjelzőre */
