@@ -28,17 +28,17 @@ function make(gi,level){
   tags:[...(T.fake&&T.fake.length?['fake']:[]),...(!f&&!T.roots.length?['none']:[])]};
 }
 const TOPICS=[
- ['t1','🌱','Hiányos egyenlet: gyökvonás','3x^2-27=0'],
- ['t2','🧲','Hiányos egyenlet: kiemelés, szorzat','x^2-5x=0'],
- ['t3','🧮','Megoldóképlet','2x^2-3x-5=0'],
- ['t4','🧹','Megoldóképlet rendezéssel','(x+2)^2=3x+10'],
- ['t5','✂️','Gyöktényezős alak','x^2-x-6'],
- ['t6','🪜','Magasabb fokú egyenletek','x^4-5x^2+4=0'],
- ['t7','🎭','Új ismeretlen bevezetésével megoldható','(x-1)^2-3(x-1)=4'],
- ['t8','🌳','Négyzetgyökös egyenletek','sqrt(x+10)=x-2'],
- ['t9','🎲','Vegyes feladatok','']];
+ ['t1','<i>x</i><sup>2</sup>=<i>c</i>','Hiányos egyenlet: gyökvonás','3x^2-27=0'],
+ ['t2','<i>x</i>(<i>x</i>−<i>a</i>)','Hiányos egyenlet: kiemelés, szorzat','x^2-5x=0'],
+ ['t3','<i>x</i><sub>1,2</sub>','Megoldóképlet','2x^2-3x-5=0'],
+ ['t4','…=0','Megoldóképlet rendezéssel','(x+2)^2=3x+10'],
+ ['t5','(<i>x</i>−<i>x</i><sub>1</sub>)','Gyöktényezős alak','x^2-x-6'],
+ ['t6','<i>x</i><sup>4</sup>','Magasabb fokú egyenletek','x^4-5x^2+4=0'],
+ ['t7','<i>y</i>=…','Új ismeretlen bevezetésével megoldható','(x-1)^2-3(x-1)=4'],
+ ['t8','√<i>x</i>','Négyzetgyökös egyenletek','sqrt(x+10)=x-2'],
+ ['t9','dice','Vegyes feladatok','']];
 K.app({
- id:'masodfoku-egyenletek',title:'Másodfokú egyenletek',grade:10,icon:'📈',subtitle:'megoldóképlet, szorzatalak, visszavezethető egyenletek',
+ id:'masodfoku-egyenletek',title:'Másodfokú egyenletek',grade:10,icon:'parabola',accent:'violet',subtitle:'megoldóképlet, szorzatalak, visszavezethető egyenletek',
  intro:'Gyakorold a másodfokú és a másodfokúra visszavezethető egyenletek megoldását! A megoldást pontos alakban (egész, tört vagy gyökös kifejezés) írd be; minden feladathoz levezetés és grafikon is tartozik.',
  legacy:[{key:'gyokkereso-v1',xp:o=>o.xp}],
  ranks:['Újonc','Gyökkereső','Rendező','Képletmester','Diszkrimináns-detektív','Másodfokú nagymester'],

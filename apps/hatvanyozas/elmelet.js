@@ -35,12 +35,12 @@ const EXTRA=`<section><h3>Negatív egész kitevő és nulla kitevő</h3>
 <b>Számos feladatnál</b> a hatványt ki kell számolni, az eredményt nem hagyhatod hatvány alakban. Ha az eredmény tört, a legegyszerűbb alakját add meg (pl. 8/27, nem 16/54).<br>
 <b>Betűs feladatnál</b> minden betűvel külön számolj, és csak a kitevőket kell megadnod.</div>`;
 const TOP=[
- {id:'pp',icon:'🔁',n:'Hatvány hatványozása',f:'(a<sup>n</sup>)<sup>k</sup> = a<sup>n·k</sup>'},
- {id:'mul',icon:'✖️',n:'Azonos alapú hatványok szorzása',f:'a<sup>n</sup>·a<sup>m</sup> = a<sup>n+m</sup>'},
- {id:'div',icon:'➗',n:'Azonos alapú hatványok osztása',f:FR('a<sup>n</sup>','a<sup>m</sup>')+' = a<sup>n−m</sup>'},
- {id:'prod',icon:'🧱',n:'Szorzat hatványozása',f:'(a·b)<sup>n</sup> = a<sup>n</sup>·b<sup>n</sup>'},
- {id:'frac',icon:'🍰',n:'Tört hatványozása',f:'('+FR('a','b')+')<sup>n</sup> = '+FR('a<sup>n</sup>','b<sup>n</sup>')},
- {id:'mix',icon:'🎲',n:'Vegyes kihívás',f:'minden azonosság együtt'}];
+ {id:'pp',icon:'(<i>a</i><sup><i>n</i></sup>)<sup><i>k</i></sup>',n:'Hatvány hatványozása',f:'(a<sup>n</sup>)<sup>k</sup> = a<sup>n·k</sup>'},
+ {id:'mul',icon:'<i>a</i><sup><i>n</i></sup>·<i>a</i><sup><i>m</i></sup>',n:'Azonos alapú hatványok szorzása',f:'a<sup>n</sup>·a<sup>m</sup> = a<sup>n+m</sup>'},
+ {id:'div',icon:'<i>a</i><sup><i>n</i></sup>:<i>a</i><sup><i>m</i></sup>',n:'Azonos alapú hatványok osztása',f:FR('a<sup>n</sup>','a<sup>m</sup>')+' = a<sup>n−m</sup>'},
+ {id:'prod',icon:'(<i>ab</i>)<sup><i>n</i></sup>',n:'Szorzat hatványozása',f:'(a·b)<sup>n</sup> = a<sup>n</sup>·b<sup>n</sup>'},
+ {id:'frac',icon:'('+FR('<i>a</i>','<i>b</i>')+')<sup><i>n</i></sup>',n:'Tört hatványozása',f:'('+FR('a','b')+')<sup>n</sup> = '+FR('a<sup>n</sup>','b<sup>n</sup>')},
+ {id:'mix',icon:'dice',n:'Vegyes kihívás',f:'minden azonosság együtt'}];
 const thTopic=t=>{const tp=TOP.find(x=>x.id==t[0]);return `<p><span class="m hl big2">${tp.f}</span></p><p>${t[2]}</p>
  <div class="ex-box"><b>Számokkal:</b> ${t[3]}</div><div class="ex-box"><b>Betűkkel:</b> ${t[4]}</div><div class="warn"><b>Gyakori hiba:</b> ${t[5]}</div>
  <p class="muted small">A negatív és a nulla kitevőről a „Vegyes kihívás” elméleti részében olvashatsz.</p>`};

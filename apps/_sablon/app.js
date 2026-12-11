@@ -19,15 +19,16 @@
   const { GEN, TH } = K.mod;
 
   K.app({
-    id: '_sablon', title: 'Sablon app', grade: 9, icon: '🧪', subtitle: 'példa egy új apphoz',
+    id: '_sablon', title: 'Sablon app', grade: 9, icon: 'Σ', accent: 'indigo',          // icon: rövid matematikai jel vagy beépített ikon (dice, search, parabola); accent: indigo | blue | orange | teal | violet
+    subtitle: 'példa egy új apphoz',
     intro: 'Ez egy minta. Másold le, és írd át a témákat!',
     ranks: ['Kezdő', 'Tanonc', 'Gyakorló', 'Haladó', 'Mester', 'Nagymester'],   // 6 rang: 0, 100, 250, 450, 700, 1000 XP
     // modes: [{ id: 'num', name: 'Számokkal' }, { id: 'let', name: 'Betűkkel' }], // opcionális feladattípus-választó
     groups: [{ name: 'Törtek', topics: ['egy', 'hasonl'] }, { name: 'Dolgozat előtt', topics: ['mix'] }],
     topics: [
-      { id: 'egy', icon: '✂️', name: 'Törtek egyszerűsítése', example: K.m(frac(6, 8) + ' = ' + frac(3, 4)), gen: GEN.egy, theory: TH.egy },
-      { id: 'hasonl', icon: '⚖️', name: 'Törtek összehasonlítása', example: K.m(frac(2, 3) + ' &gt; ' + frac(3, 5)), gen: GEN.hasonl, theory: TH.hasonl },
-      { id: 'mix', icon: '🎲', name: 'Vegyes feladatok', mix: true }        // a többi témából válogat
+      { id: 'egy', icon: frac('<i>a</i>', '<i>b</i>'), name: 'Törtek egyszerűsítése', example: K.m(frac(6, 8) + ' = ' + frac(3, 4)), gen: GEN.egy, theory: TH.egy },
+      { id: 'hasonl', icon: '&lt;', name: 'Törtek összehasonlítása', example: K.m(frac(2, 3) + ' &gt; ' + frac(3, 5)), gen: GEN.hasonl, theory: TH.hasonl },
+      { id: 'mix', icon: 'dice', name: 'Vegyes feladatok', mix: true }        // a többi témából válogat
     ],
     badges: [                                     // opcionális saját jelvények a közösek mellé
       { id: 'tort', icon: '🍰', name: 'Törtmester', desc: 'Szerezd meg az egyszerűsítés 3 csillagát.', val: S => S.stars('egy'), goal: 3 }

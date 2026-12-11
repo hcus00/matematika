@@ -47,6 +47,8 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
   feladatnál két próbálkozás van, feleletválasztósnál egy. A formai hiba (pl. nem egyszerűsített tört,
   maradt zárójel) nem számít próbálkozásnak, csak figyelmeztetést ad.
 - **Visszajelzés**: helyes válasz, lépésenkénti megoldás, szükség esetén tipp és elméleti emlékeztető.
+- **Megjelenés**: minden appnak saját színe és matematikai jelekből álló ikonjai vannak; a jó és rossz válasz,
+  az XP-szerzés, a csillag, a rangemelkedés és az új jelvény rövid animációval jár (csökkentett mozgásnál kikapcsol).
 - **Motiváció**: XP (szinttől függő alap + sorozatbónusz), 6 rang, csillagok, közös és appra jellemző
   jelvények, napi sorozat.
 - **Mentés**: a böngészőben (`localStorage`, kulcs: `matek:<app-id>`); a haladás törölhető.
@@ -71,6 +73,7 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 | mező | jelentés |
 |---|---|
 | `id`, `title`, `grade`, `icon`, `subtitle` | azonosító (= mappanév), cím, évfolyam, ikon, alcím |
+| `accent` | az app színe: `indigo`, `blue`, `orange`, `teal` vagy `violet` (ugyanezt írd az `apps.js`-be is) |
 | `intro` | rövid bevezető a témalista fölött |
 | `ranks` | a 6 rang neve (0, 100, 250, 450, 700, 1000 XP-nél) |
 | `topics` | a témák listája (lásd lent) |
@@ -81,6 +84,8 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 | `legacy` | régi mentés(ek) XP-jének átvétele: `[{key, xp: o => o.xp}, …]` (összeadódnak) |
 
 Egy **téma**: `{id, name, icon, example, theory, hint, gen(level, mode)}`.
+Az **ikon** (appnál és témánál is) egy rövid matematikai jel HTML-ben (pl. `'<i>a</i><sup><i>n</i></sup>'`, `K.frac('1','√<i>a</i>')`),
+vagy egy beépített ikon neve: `dice` (vegyes), `search` (felismerős), `parabola`. Emojit ne használj: eszközönként másképp néz ki.
 `mix: true` esetén a téma a többi témából válogat (vegyes feladatok; `pool: [id,…]` szűkíti a kört); `special: true` esetén
 kimarad a vegyes válogatásból.
 
