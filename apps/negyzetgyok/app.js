@@ -19,7 +19,7 @@ function make(t,level,mode){
   q:prose?`<span class="txt">${r.q}</span>`:r.q,options:r.o,answer:r.c,explain:`<p>${r.ex}</p>`};
 }
 K.app({
- id:'negyzetgyok',title:'Négyzetgyök',grade:10,icon:'√',subtitle:'gyökvonás azonosságai, gyöktelenítés',
+ id:'negyzetgyok',title:'Négyzetgyök',grade:10,icon:'√<i>x</i>',accent:'teal',subtitle:'gyökvonás azonosságai, gyöktelenítés',
  intro:'Gyakorold a négyzetgyökvonást a fogalomtól a gyöktelenítésig! Felül választhatsz: vegyes (főleg számos), csak számos vagy csak betűs feladatok.',
  legacy:[{key:'gyokvadasz',xp:o=>o.xp}],
  ranks:['Magocska','Hajtás','Csemete','Fiatal fa','Terebélyes tölgy','Gyökmester'],
@@ -27,7 +27,7 @@ K.app({
  modeNote:'Betűs feladatoknál a gyökjel alatti változók nemnegatívak, a nevezők nem nullák.',
  groups:[{name:'A négyzetgyök',topics:['fog','az','ki','be']},{name:'Azonosságok gyökökkel',topics:['nev']},{name:'Gyöktelenítés',topics:['e1','e2']},{name:'Dolgozat előtt',topics:['mix']}],
  topics:[...TOP.map(t=>({id:t.id,icon:t.ic,name:t.nm,hint:HINT[t.id],theory:t.th,gen:(l,m)=>make(t,l,m)})),
-  {id:'mix',icon:'🎲',name:'Vegyes kihívás',mix:true,pool:['fog','az','ki','be','nev','e1','e2'],
+  {id:'mix',icon:'dice',name:'Vegyes kihívás',mix:true,pool:['fog','az','ki','be','nev','e1','e2'],
    theory:'<p>Feladatok a négyzetgyökös témákból vegyesen. Mielőtt választasz, gondold végig:</p><ol><li>Értelmezhető-e a kifejezés (nem negatív-e a gyök alatt)?</li><li>Szorzat vagy hányados gyöke? → azonosságok. Összeg gyöke? → tagonként <b>nem</b> vonható gyök.</li><li>Van négyzetszám osztó? → kivitel a gyökjel elé.</li><li>Gyök van a nevezőben? → gyöktelenítés (egy tagnál a gyökkel, két tagnál a konjugálttal bővíts).</li></ol>'}],
  badges:[{id:'gyt',icon:'🪄',name:'Gyöktelenítő',desc:'Szerezd meg mindkét gyöktelenítéses téma összes csillagát.',val:S=>S.stars('e1')+S.stars('e2'),goal:6}]
 });

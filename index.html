@@ -12,7 +12,7 @@
 <div class="page">
   <div class="top-right"><script>document.write(K.themeButton())</script></div>
   <header class="hero">
-    <div class="logo" aria-hidden="true">📐</div>
+    <div class="logo"><script>document.write(K.ico("pi"))</script></div>
     <h1>Matek appok</h1>
     <p>Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszint). Válassz évfolyamot, és gyakorolj!</p>
   </header>
@@ -29,7 +29,7 @@
       const s = JSON.parse(localStorage.getItem('matek:' + id));
       if (!s) return '';
       const stars = Object.values(s.lv || {}).reduce((a, o) => a + Object.keys(o).length, 0);
-      return `⭐ ${stars} csillag · ${s.xp} XP`;
+      return `<span class="stars">★</span> ${stars} csillag · ${s.xp} XP`;
     } catch (e) { return ''; }
   };
   function render() {
@@ -39,10 +39,10 @@
     main.innerHTML = GRADES.filter(g => current === 'all' || g === current).map(g => {
       const list = APPS.filter(a => a.grade === g);
       return `<section class="sec"><h2>${g}. évfolyam</h2><div class="grid">${list.length ? list.map(a => `
-        <a class="card app-card" href="apps/${a.id}/index.html">
-          <span class="icon" aria-hidden="true">${a.icon}</span><h3>${a.title}</h3><span class="tag">${a.tema}</span>
+        <a class="card app-card acc acc-${a.accent || 'indigo'}" href="apps/${a.id}/index.html">
+          ${K.ico(a.icon)}<h3>${a.title}</h3><span class="tag">${a.tema}</span>
           <p>${a.desc}</p><span class="prog">${progress(a.id)}</span><span class="go">Megnyitás →</span></a>`).join('')
-        : '<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik! 🚧</div>'}</div></section>`;
+        : '<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik!</div>'}</div></section>`;
     }).join('');
   }
   document.getElementById('tabs').addEventListener('click', e => {

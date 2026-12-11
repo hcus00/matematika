@@ -88,7 +88,7 @@
   const T = (id, icon, name, example) => ({ id, icon, name, example, gen: task(id), hint: TH[id].hint, theory: TH[id].theory });
 
   K.app({
-    id: 'algebrai-kifejezesek', title: 'Algebrai kifejezések', grade: 9, icon: '🧮',
+    id: 'algebrai-kifejezesek', title: 'Algebrai kifejezések', grade: 9, icon: '<i>a</i>+<i>b</i>', accent: 'blue',
     subtitle: 'polinomok, szorzattá alakítás, algebrai törtek',
     intro: 'Gyakorold az algebrai kifejezésekkel végzett műveleteket: összevonás, zárójelfelbontás, szorzás, nevezetes azonosságok, szorzattá alakítás és algebrai törtek.',
     legacy: [{ key: 'polinommester', xp: o => o.xp }],
@@ -97,18 +97,18 @@
       { name: 'Szorzattá alakítás', topics: ['t7', 't8', 't9'] }, { name: 'Algebrai törtek', topics: ['t10', 't11'] },
       { name: 'Dolgozat előtt', topics: ['t6', 't12'] }],
     topics: [
-      T('t1', '🧺', 'Egynemű tagok összevonása', P('3x^2+2x^2') + ' = ' + P('5x^2')),
-      T('t2', '➖', 'Zárójelfelbontás előjelszabállyal', P('5x-(2x-3)') + ' = ' + P('3x+3')),
-      T('t3', '✖️', 'Szorzás egytaggal', P('-2x(x^2-3x+4)')),
-      T('t4', '🔗', 'Zárójeles kifejezések szorzása', P('(x+3)(x-5)')),
-      T('t5', '✨', 'Nevezetes azonosságok', P('(2x-3)^2')),
-      T('t7', '📤', 'Kiemelés', P('6x^2-9x') + ' = ' + P('3x(2x-3)')),
-      T('t8', '🧩', 'Csoportosítás', P('xy+3x+2y+6') + ' = ' + P('(y+3)(x+2)')),
-      T('t9', '🔄', 'Szorzattá alakítás nevezetes azonossággal', P('x^2-25') + ' = ' + P('(x+5)(x-5)')),
-      T('t10', '✂️', 'Algebrai törtek egyszerűsítése', K.m(K.frac(pretty('x^2-9'), pretty('x+3'))) + ' = ' + P('x-3')),
-      T('t11', '🧮', 'Algebrai törtek szorzása, osztása', K.m(K.frac(pretty('x+1'), pretty('x')) + ' : ' + K.frac(pretty('x^2-1'), pretty('x^2')))),
-      { id: 't6', icon: '🎲', name: 'Vegyes: kibontás', mix: true, pool: ['t1', 't2', 't3', 't4', 't5'], theory: TH.t6.theory },
-      { id: 't12', icon: '🎯', name: 'Vegyes: szorzattá alakítás és törtek', mix: true, pool: ['t7', 't8', 't9', 't10', 't11'], theory: TH.t12.theory }
+      T('t1', '<i>x</i>+<i>x</i>', 'Egynemű tagok összevonása', P('3x^2+2x^2') + ' = ' + P('5x^2')),
+      T('t2', '−( )', 'Zárójelfelbontás előjelszabállyal', P('5x-(2x-3)') + ' = ' + P('3x+3')),
+      T('t3', '<i>a</i>( )', 'Szorzás egytaggal', P('-2x(x^2-3x+4)')),
+      T('t4', '( )( )', 'Zárójeles kifejezések szorzása', P('(x+3)(x-5)')),
+      T('t5', '(<i>a</i>+<i>b</i>)<sup>2</sup>', 'Nevezetes azonosságok', P('(2x-3)^2')),
+      T('t7', '<i>k</i>(…)', 'Kiemelés', P('6x^2-9x') + ' = ' + P('3x(2x-3)')),
+      T('t8', '(+)(+)', 'Csoportosítás', P('xy+3x+2y+6') + ' = ' + P('(y+3)(x+2)')),
+      T('t9', '<i>a</i><sup>2</sup>−<i>b</i><sup>2</sup>', 'Szorzattá alakítás nevezetes azonossággal', P('x^2-25') + ' = ' + P('(x+5)(x-5)')),
+      T('t10', K.frac('<i>P</i>', '<i>Q</i>'), 'Algebrai törtek egyszerűsítése', K.m(K.frac(pretty('x^2-9'), pretty('x+3'))) + ' = ' + P('x-3')),
+      T('t11', K.frac('<i>A</i>', '<i>B</i>') + ':', 'Algebrai törtek szorzása, osztása', K.m(K.frac(pretty('x+1'), pretty('x')) + ' : ' + K.frac(pretty('x^2-1'), pretty('x^2')))),
+      { id: 't6', icon: 'dice', name: 'Vegyes: kibontás', mix: true, pool: ['t1', 't2', 't3', 't4', 't5'], theory: TH.t6.theory },
+      { id: 't12', icon: 'dice', name: 'Vegyes: szorzattá alakítás és törtek', mix: true, pool: ['t7', 't8', 't9', 't10', 't11'], theory: TH.t12.theory }
     ],
     badges: [
       { id: 'nev', icon: '🎓', name: 'Azonosság-tudor', desc: 'Szerezd meg a nevezetes azonosságok 3 csillagát.', val: S => S.stars('t5'), goal: 3 },

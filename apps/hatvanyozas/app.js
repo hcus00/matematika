@@ -55,19 +55,19 @@ const TH_BK=`<p>A kitevő lehet <b>betűs kifejezés</b> is (pl. <i>n</i> + 2, a
 <div class="warn"><b>Gyakori hiba:</b> a zárójel elhagyása kivonásnál. Ha a betűs részek kiesnek, a kitevő szám lesz, akár 0 is: ekkor a hatvány értéke 1.</div>`;
 
 K.app({
- id:'hatvanyozas',title:'Hatványozás',grade:9,icon:'⚡',subtitle:'a hatványozás azonosságai, egész kitevő',
+ id:'hatvanyozas',title:'Hatványozás',grade:9,icon:'<i>a</i><sup><i>n</i></sup>',accent:'orange',subtitle:'a hatványozás azonosságai, egész kitevő',
  intro:'Gyakorold a hatványozás azonosságait számokkal és betűkkel! Felül kiválaszthatod, hogy számos (értéket kiszámolós) vagy betűs (kitevő-beírós) feladatokat kérsz. Az együtthatós és a betűs kitevős témák feleletválasztósak.',
  legacy:[{key:'hatvanymester9v1',xp:o=>o.xp},{key:'hv4',xp:o=>o.xp}],
  ranks:['Hatványtanonc','Kitevő-kezdő','Alapfelismerő','Azonosság-vadász','Hatványhős','Hatványmester'],
- modes:[{id:'num',name:'🔢 Számokkal'},{id:'let',name:'🔤 Betűkkel'}],modeLabel:'Feladattípus',
+ modes:[{id:'num',name:'Számokkal'},{id:'let',name:'Betűkkel'}],modeLabel:'Feladattípus',
  modeNote:'A feladattípus a beírós témákra vonatkozik; az együtthatós és a betűs kitevős témák mindig feleletválasztósak.',
  groups:[{name:'Azonos alapú hatványok',topics:['pp','mul','div']},{name:'Szorzat és tört hatványa',topics:['prod','frac']},
   {name:'Összetettebb alakok',topics:['egy','bk']},{name:'Dolgozat előtt',topics:['mix']}],
  topics:[...TOP.map(tp=>{const t=TH.find(x=>x[0]==tp.id);
   return {id:tp.id,icon:tp.icon,name:tp.n,example:tp.id=='mix'?'':`<span class="m">${tp.f}</span>`,mix:tp.id=='mix',
    gen:tp.id=='mix'?(l,m)=>Math.random()<.25?makeChoice(K.pick(['egy','bk']),l):make('mix',l,m):(l,m)=>make(tp.id,l,m),theory:t?thTopic(t):EXTRA}}),
-  {id:'egy',icon:'🔢',name:'Együtthatós hatványkifejezések',example:'<span class="m">(2<i>x</i><sup>3</sup>)<sup>2</sup>·3<i>x</i> = 12<i>x</i><sup>7</sup></span>',theory:TH_EGY,gen:l=>makeChoice('egy',l)},
-  {id:'bk',icon:'🔣',name:'Betűs kitevők',example:'<span class="m"><i>a</i><sup><i>n</i>+3</sup>·<i>a</i><sup><i>n</i>−1</sup> = <i>a</i><sup>2<i>n</i>+2</sup></span>',theory:TH_BK,gen:l=>makeChoice('bk',l)}],
+  {id:'egy',icon:'2<i>x</i><sup>3</sup>',name:'Együtthatós hatványkifejezések',example:'<span class="m">(2<i>x</i><sup>3</sup>)<sup>2</sup>·3<i>x</i> = 12<i>x</i><sup>7</sup></span>',theory:TH_EGY,gen:l=>makeChoice('egy',l)},
+  {id:'bk',icon:'<i>a</i><sup><i>n</i>+1</sup>',name:'Betűs kitevők',example:'<span class="m"><i>a</i><sup><i>n</i>+3</sup>·<i>a</i><sup><i>n</i>−1</sup> = <i>a</i><sup>2<i>n</i>+2</sup></span>',theory:TH_BK,gen:l=>makeChoice('bk',l)}],
  badges:[{id:'osszetett',icon:'🧩',name:'Összetett alakok',desc:'Szerezd meg az együtthatós és a betűs kitevős téma összes csillagát.',val:S=>S.stars('egy')+S.stars('bk'),goal:6}]
 });
 })();

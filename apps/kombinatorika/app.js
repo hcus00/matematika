@@ -20,7 +20,7 @@ function classify(level){
   explain:c.e+`<p>Eredmény: <b>${fmt(c.a)}</b></p>`};
 }
 K.app({
- id:'kombinatorika',title:'Kombinatorika',grade:10,icon:'🧭',subtitle:'permutáció, variáció, kombináció',
+ id:'kombinatorika',title:'Kombinatorika',grade:10,icon:'<i>n</i>!',accent:'indigo',subtitle:'permutáció, variáció, kombináció',
  intro:'Gyakorold a kombinatorikát szöveges feladatokkal! Könnyű: alapfeladatok; közepes: egy kiemelt feltétellel; nehéz: összetett feltételek, komplementer módszer.',
  legacy:[{key:'kombi',xp:o=>o.xp}],
  ranks:['Kezdő számolgató','Sorbaállító','Variálgató','Kombinátor','Faktoriális-mester','Kombinatorika-legenda'],
@@ -28,8 +28,8 @@ K.app({
  guide:{title:'Hogyan döntsem el, melyik típus?',html:GUIDE},
  groups:[{name:'Sorba rendezés (permutáció)',topics:['pn','pr']},{name:'Kiválasztás',topics:['vn','vr','kn']},{name:'Kihívások',topics:['mix','cls']}],
  topics:[...KEYS.map(k=>({id:k,icon:T[k].ic,name:T[k].n,example:`<span class="m">${T[k].f}</span>`,theory:`<div class="ex-box">${T[k].f}</div>`+T[k].th,gen:l=>make(k,l)})),
-  {id:'mix',icon:'🎲',name:'Vegyes kör',mix:true,theory:'<p>Minden témából kapsz feladatot: neked kell felismerni a típust.</p>'+GUIDE},
-  {id:'cls',icon:'🕵️',name:'Típusfelismerő',special:true,example:'Nem számolsz, csak eldöntöd, melyik képlet kell.',gen:l=>classify(l),theory:'<p>Ebben a kihívásban nem kell számolnod, csak felismerni a feladat típusát.</p>'+GUIDE}],
+  {id:'mix',icon:'dice',name:'Vegyes kör',mix:true,theory:'<p>Minden témából kapsz feladatot: neked kell felismerni a típust.</p>'+GUIDE},
+  {id:'cls',icon:'search',name:'Típusfelismerő',special:true,example:'Nem számolsz, csak eldöntöd, melyik képlet kell.',gen:l=>classify(l),theory:'<p>Ebben a kihívásban nem kell számolnod, csak felismerni a feladat típusát.</p>'+GUIDE}],
  badges:[{id:'cls10',icon:'🧠',name:'Típusvadász',desc:'Szerezd meg a típusfelismerő 3 csillagát.',val:S=>S.stars('cls'),goal:3}]
 });
 })();
