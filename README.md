@@ -55,6 +55,10 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 - **Haladás és visszatérés**: a főoldalon minden app kártyáján kör alakú haladásjelző (megszerzett / összes csillag),
   „Folytasd, ahol abbahagytad” kártya (az utoljára gyakorolt témát nyitja meg: `apps/<id>/index.html#t=<téma>&l=<szint>`),
   és közös napi cél (2 kör naponta, egymás utáni napokon nő a sorozat; kulcs: `matek:napi`).
+- **Megjelenések**: az összes appban gyűjtött XP-ért feloldható háttérstílusok, a főoldal „Megjelenés” gombjával választhatók
+  (kulcs: `matek:megjelenes`): Négyzetrács (0), Vonalas füzet (300), Milliméterpapír (800), Pontrács (1500),
+  Tábla (2500, mindig sötét), Éjkék (4000, mindig sötét). A lista a `core.js`-ben (`K.SKINS`), a stílusok az `app.css` végén vannak.
+  Feloldáskor a kör végén értesítés jelenik meg.
 - **Hibajavítás**: a kör végén a rossz vagy fél pontos feladatok listája a helyes válasszal, és egy „Gyakorold újra,
   amit elrontottál” gomb: rövid hibajavító kör új feladatokkal ugyanazokból a témákból, ugyanazon a szinten (XP jár érte, csillag nem).
 - **Hang**: opcionális, alapból kikapcsolt rövid hangjelzés (jó/rossz válasz, siker); a fejléc gombjával kapcsolható, a beállítás minden appra érvényes (`matek:hang`).
