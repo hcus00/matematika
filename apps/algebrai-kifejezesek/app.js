@@ -92,7 +92,7 @@
     subtitle: 'polinomok, szorzattá alakítás, algebrai törtek',
     intro: 'Gyakorold az algebrai kifejezésekkel végzett műveleteket: összevonás, zárójelfelbontás, szorzás, nevezetes azonosságok, szorzattá alakítás és algebrai törtek.',
     legacy: [{ key: 'polinommester', xp: o => o.xp }],
-    ranks: ['Újonc', 'Tagfelismerő', 'Összevonó', 'Zárójelbontó', 'Szorzattá alakító', 'Algebramester'],
+    master: 'Algebramester',
     groups: [{ name: 'Alapműveletek', topics: ['t1', 't2'] }, { name: 'Szorzás', topics: ['t3', 't4', 't5'] },
       { name: 'Szorzattá alakítás', topics: ['t7', 't8', 't9'] }, { name: 'Algebrai törtek', topics: ['t10', 't11'] },
       { name: 'Dolgozat előtt', topics: ['t6', 't12'] }],

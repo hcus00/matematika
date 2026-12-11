@@ -23,7 +23,7 @@ K.app({
  id:'kombinatorika',title:'Kombinatorika',grade:10,icon:'<i>n</i>!',accent:'indigo',subtitle:'permutáció, variáció, kombináció',
  intro:'Gyakorold a kombinatorikát szöveges feladatokkal! Könnyű: alapfeladatok; közepes: egy kiemelt feltétellel; nehéz: összetett feltételek, komplementer módszer.',
  legacy:[{key:'kombi',xp:o=>o.xp}],
- ranks:['Kezdő számolgató','Sorbaállító','Variálgató','Kombinátor','Faktoriális-mester','Kombinatorika-legenda'],
+ master: 'Kombinatorika-mester',
  footer:'Kerettanterv: NAT 2020 (10. évf., kombinatorika) · Érettségi: középszintű követelmények (sorba rendezések és kiválasztások száma, faktoriális, binomiális együttható)',
  guide:{title:'Hogyan döntsem el, melyik típus?',html:GUIDE},
  groups:[{name:'Sorba rendezés (permutáció)',topics:['pn','pr']},{name:'Kiválasztás',topics:['vn','vr','kn']},{name:'Kihívások',topics:['mix','cls']}],

@@ -58,7 +58,7 @@ K.app({
  id:'hatvanyozas',title:'Hatványozás',grade:9,icon:'<i>a</i><sup><i>n</i></sup>',accent:'orange',subtitle:'a hatványozás azonosságai, egész kitevő',
  intro:'Gyakorold a hatványozás azonosságait számokkal és betűkkel! Felül kiválaszthatod, hogy számos (értéket kiszámolós) vagy betűs (kitevő-beírós) feladatokat kérsz. Az együtthatós és a betűs kitevős témák feleletválasztósak.',
  legacy:[{key:'hatvanymester9v1',xp:o=>o.xp},{key:'hv4',xp:o=>o.xp}],
- ranks:['Hatványtanonc','Kitevő-kezdő','Alapfelismerő','Azonosság-vadász','Hatványhős','Hatványmester'],
+ master: 'Hatványmester',
  modes:[{id:'num',name:'Számokkal'},{id:'let',name:'Betűkkel'}],modeLabel:'Feladattípus',
  modeNote:'A feladattípus a beírós témákra vonatkozik; az együtthatós és a betűs kitevős témák mindig feleletválasztósak.',
  groups:[{name:'Azonos alapú hatványok',topics:['pp','mul','div']},{name:'Szorzat és tört hatványa',topics:['prod','frac']},

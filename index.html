@@ -10,12 +10,13 @@
 </head>
 <body>
 <div class="page">
-  <div class="top-right"><script>document.write(K.themeButton())</script></div>
+  <div class="top-right row"><button class="btn btn-ghost" type="button" id="skinBtn" aria-expanded="false" aria-controls="skins"><script>document.write(K.svg('palette'))</script> Megjelenés</button><script>document.write(K.themeButton())</script></div>
   <header class="hero">
     <div class="logo"><script>document.write(K.ico("pi"))</script></div>
     <h1>Matek appok</h1>
     <p>Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszint). Válassz évfolyamot, és gyakorolj!</p>
   </header>
+  <section class="card skins" id="skins" hidden></section>
   <section class="dash" id="dash" aria-label="Haladásod"></section>
   <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
   <main id="main"></main>
@@ -63,6 +64,18 @@
     const b = e.target.closest('[data-g]'); if (!b) return;
     current = b.dataset.g === 'all' ? 'all' : +b.dataset.g; render();
   });
+  function skins() {                             /* megjelenés-választó */
+    const tot = K.totalXP(), cur = K.currentSkin();
+    document.getElementById('skins').innerHTML = `<h2>Megjelenés</h2>
+      <p class="muted">Az összes appban gyűjtött XP-d: <b>${tot} XP</b>. Gyakorolj, és újabb megjelenéseket oldasz fel!</p>
+      <div class="skin-grid">${K.SKINS.map(sk => { const open = tot >= sk.xp, on = cur === sk.id;
+        return `<button type="button" class="skin" data-skin="${sk.id}" aria-pressed="${on}" ${open ? '' : 'disabled'} aria-label="${sk.name}${open ? '' : `, zárolva: még ${sk.xp - tot} XP`}">
+          <span class="skin-prev prev-${sk.id}"><span class="mini"></span>${open ? '' : `<span class="lock">${K.svg('lock')}</span>`}</span>
+          <span class="skin-txt"><b>${on ? K.svg('check') : ''}${sk.name}</b><span>${open ? sk.desc + (sk.dark ? ' · mindig sötét' : '') : `<span class="skin-xp">${sk.xp} XP</span> · még ${sk.xp - tot} XP`}</span></span></button>`; }).join('')}</div>`;
+  }
+  const panel = document.getElementById('skins'), btn = document.getElementById('skinBtn');
+  btn.addEventListener('click', () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', !panel.hidden); if (!panel.hidden) skins(); });
+  panel.addEventListener('click', e => { const b = e.target.closest('[data-skin]'); if (!b || b.disabled) return; K.setSkin(b.dataset.skin); skins(); });
   dash(); render(); K.fitIcons();
 })();
 </script>

@@ -41,7 +41,7 @@ K.app({
  id:'masodfoku-egyenletek',title:'Másodfokú egyenletek',grade:10,icon:'parabola',accent:'violet',subtitle:'megoldóképlet, szorzatalak, visszavezethető egyenletek',
  intro:'Gyakorold a másodfokú és a másodfokúra visszavezethető egyenletek megoldását! A megoldást pontos alakban (egész, tört vagy gyökös kifejezés) írd be; minden feladathoz levezetés és grafikon is tartozik.',
  legacy:[{key:'gyokkereso-v1',xp:o=>o.xp}],
- ranks:['Újonc','Gyökkereső','Rendező','Képletmester','Diszkrimináns-detektív','Másodfokú nagymester'],
+ master: 'Egyenletmester',
  groups:[{name:'Alapok',topics:['t1','t2']},{name:'Megoldóképlet és szorzatalak',topics:['t3','t4','t5']},{name:'Visszavezethető egyenletek',topics:['t6','t7','t8']},{name:'Dolgozat előtt',topics:['t9']}],
  topics:TOPICS.map(([id,icon,name,eg],i)=>({id,icon,name,example:eg?M(eg):'',theory:TH[i],mix:id=='t9',gen:id=='t9'?undefined:l=>make(i,l)})),
  badges:[

@@ -109,7 +109,7 @@ svg.i .thin { stroke-width: 1.3; opacity: .55; }
 .app-title { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 280px; }
 .app-title h1 { margin: 0; font-size: clamp(22px, 4.5vw, 28px); font-family: Georgia, "Times New Roman", serif; }
 .app-title p { margin: 0; color: var(--muted); font-size: 14px; }
-.xp { margin-left: auto; flex: 0 0 220px; font-size: 13px; position: relative; }
+.xp { margin-left: auto; flex: 0 0 260px; font-size: 13px; position: relative; }
 .xp-plus { position: absolute; right: 0; top: -4px; font-weight: 800; color: var(--ok); font-size: 14px; pointer-events: none; animation: rise 1.4s ease-out forwards; }
 @keyframes rise { 0% { transform: translateY(6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
 .xp b { display: block; font-size: 16px; }
@@ -361,3 +361,123 @@ a.continue { text-decoration: none; color: inherit; transition: transform .15s, 
 a.continue:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30, 40, 80, .12); }
 .dash .continue { margin: 0; }
 .ring svg circle { fill: none; }   /* a grafikonok pontstílusa ne hasson a haladásjelzőre */
+
+/* ---------- rang, hang gomb ---------- */
+.head-theme { display: inline-flex; gap: 6px; }
+.rank-no { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin-right: 6px;
+  border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-size: 13px; vertical-align: 1px; }
+.btn-icon[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- mobil: nagyobb, könnyebben eltalálható elemek ---------- */
+@media (max-width: 600px) {
+  #app, .page { padding: 10px 12px 40px; }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .btn-icon { min-width: 44px; justify-content: center; }
+  .actions .btn:first-child { flex: 1 1 100%; justify-content: center; font-size: 17px; }
+  .actions .btn-ghost { flex: 1 1 auto; justify-content: center; }
+  .result .row .btn { flex: 1 1 100%; justify-content: center; }
+  .opts { grid-template-columns: 1fr; gap: 8px; }
+  .opt { min-height: 60px; font-size: 21px; }
+  .opt.txt-opt { font-size: 16px; padding: 12px 14px; }
+  .key { min-width: 48px; min-height: 46px; font-size: 20px; flex: 1 0 auto; }
+  .pad { gap: 6px; }
+  .inp { font-size: 22px; padding: 12px; }
+  .seg button { padding: 7px 13px; }
+  .topic .row .btn { flex: 1; justify-content: center; }
+  .continue { flex-wrap: wrap; }
+  .continue .btn { flex: 1 1 100%; justify-content: center; }
+  .hero { margin: 4px 0 16px; }
+  .hero .logo .ico-tile { width: 52px; height: 52px; border-radius: 15px; }
+  .hero h1 { margin: 6px 0 2px; }
+  .hero p { font-size: 15px; }
+  .tabs.center { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs.center::-webkit-scrollbar { display: none; }
+  .tabs.center .tab { flex: none; }
+}
+
+.xp .rank-no { color: var(--accent-ink); }
+
+/* ==========================================================================
+   MEGJELENÉSEK (data-skin a <html>-en) – az összes XP-ért feloldhatók.
+   A világos megjelenések a világos/sötét témát követik, a Tábla és az Éjkék mindig sötét.
+   ========================================================================== */
+:root[data-skin="vonalas"] body {
+  background-image: linear-gradient(90deg, transparent 22px, color-mix(in srgb, var(--bad) 45%, transparent) 22px 24px, transparent 24px),
+    linear-gradient(transparent 29px, var(--grid) 29px, var(--grid) 30px);
+  background-size: 100% 100%, 100% 30px;
+}
+:root[data-skin="mm"] body {
+  --mmA: color-mix(in srgb, var(--warn) 13%, transparent); --mmB: color-mix(in srgb, var(--warn) 30%, transparent);
+  background-image: linear-gradient(var(--mmB) 1px, transparent 1px), linear-gradient(90deg, var(--mmB) 1px, transparent 1px),
+    linear-gradient(var(--mmA) 1px, transparent 1px), linear-gradient(90deg, var(--mmA) 1px, transparent 1px);
+  background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+}
+:root[data-skin="pont"] body {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--muted) 55%, transparent) 1.3px, transparent 1.9px);
+  background-size: 22px 22px;
+}
+:root[data-skin="tabla"] {
+  --bg: #1c382c; --grid: transparent; --surface: #22433a; --surface-2: #2a5144; --text: #f1f5ec; --muted: #b8cabb; --line: #3c6455;
+  --accent: #f3dd7a; --accent-ink: #1c2a20; --accent-soft: rgba(243, 221, 122, .16);
+  --ok: #7be0a8; --ok-soft: rgba(123, 224, 168, .14); --bad: #ff9a8f; --bad-soft: rgba(255, 154, 143, .14);
+  --warn: #ffd27a; --warn-soft: rgba(255, 210, 122, .13); --gold: #ffd166; --gold-soft: rgba(255, 209, 102, .14);
+  --shadow: 0 3px 12px rgba(0, 0, 0, .25); color-scheme: dark;
+}
+:root[data-skin="tabla"] body {
+  background-image: radial-gradient(ellipse at 15% 8%, rgba(255, 255, 255, .07), transparent 45%),
+    radial-gradient(ellipse at 85% 65%, rgba(255, 255, 255, .05), transparent 40%),
+    radial-gradient(ellipse at 40% 100%, rgba(255, 255, 255, .04), transparent 50%);
+  background-size: 100% 100%; background-attachment: fixed;
+}
+:root[data-skin="tabla"] .card, :root[data-skin="tabla"] .app-head { border-style: solid; border-color: rgba(255, 255, 255, .14); }
+:root[data-skin="ejkek"] {
+  --bg: #0b1230; --grid: transparent; --surface: #121b3e; --surface-2: #19244e; --text: #e9eeff; --muted: #a5afd8; --line: #28366c;
+  --accent: #8fb4ff; --accent-ink: #0b1230; --accent-soft: rgba(143, 180, 255, .16);
+  --ok: #5fe0a5; --ok-soft: rgba(95, 224, 165, .13); --bad: #ff8c94; --bad-soft: rgba(255, 140, 148, .13);
+  --warn: #ffcf6e; --warn-soft: rgba(255, 207, 110, .12); --gold: #ffd166; --gold-soft: rgba(255, 209, 102, .13);
+  --shadow: 0 4px 16px rgba(0, 0, 0, .35); color-scheme: dark;
+}
+:root[data-skin="ejkek"] body {
+  background-image: radial-gradient(1.2px 1.2px at 23px 41px, rgba(255, 255, 255, .85), transparent),
+    radial-gradient(1px 1px at 97px 13px, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1.6px 1.6px at 61px 88px, rgba(200, 215, 255, .75), transparent),
+    radial-gradient(1px 1px at 140px 120px, rgba(255, 255, 255, .5), transparent),
+    linear-gradient(180deg, #0b1230, #111c4a);
+  background-size: 157px 131px, 211px 173px, 263px 241px, 181px 197px, 100% 100%; background-attachment: fixed;
+}
+:root[data-skin="tabla"] .acc, :root[data-skin="ejkek"] .acc { --accent: var(--ad); --accent-soft: color-mix(in srgb, var(--ad) 20%, transparent); --accent-ink: #11141d; }
+
+/* ---------- megjelenés-választó (főoldal) ---------- */
+.skins { margin: 0 0 16px; }
+.skins h2 { margin: 0 0 4px; }
+.skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.skin { font: inherit; text-align: left; cursor: pointer; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.skin:hover:not(:disabled) { border-color: var(--accent); }
+.skin[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.skin:disabled { cursor: default; }
+.skin-prev { height: 70px; position: relative; display: flex; align-items: center; justify-content: center; }
+.skin-prev .mini { width: 56%; height: 26px; border-radius: 6px; }
+.skin-txt { padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; }
+.skin-txt b { display: flex; align-items: center; gap: 6px; }
+.skin-txt span { font-size: 12.5px; color: var(--muted); }
+.skin:disabled .skin-prev { filter: grayscale(.7) blur(.3px); opacity: .55; }
+.skin .lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.skin .lock svg.i { width: 26px; height: 26px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
+/* előnézetek: rögzített színekkel, hogy bármelyik megjelenésből jól látsszanak */
+.prev-racs { background-color: #f5f7fc; background-image: linear-gradient(#dfe5f2 1px, transparent 1px), linear-gradient(90deg, #dfe5f2 1px, transparent 1px); background-size: 12px 12px; }
+.prev-vonalas { background-color: #f7f8fc; background-image: linear-gradient(90deg, transparent 18px, #e7a0a0 18px 19px, transparent 19px), linear-gradient(transparent 13px, #d9e0ef 13px, #d9e0ef 14px); background-size: 100% 100%, 100% 14px; }
+.prev-mm { background-color: #fbf8f3; background-image: linear-gradient(#ebc9a5 1px, transparent 1px), linear-gradient(90deg, #ebc9a5 1px, transparent 1px), linear-gradient(#f4e2cf 1px, transparent 1px), linear-gradient(90deg, #f4e2cf 1px, transparent 1px); background-size: 25px 25px, 25px 25px, 5px 5px, 5px 5px; }
+.prev-pont { background-color: #f5f7fc; background-image: radial-gradient(circle, #b4bdd0 1.1px, transparent 1.6px); background-size: 11px 11px; }
+.prev-tabla { background: radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, .1), transparent 55%), #1c382c; }
+.prev-ejkek { background-color: #0b1230; background-image: radial-gradient(1px 1px at 10px 14px, #fff, transparent), radial-gradient(1px 1px at 40px 6px, #cfd9ff, transparent), radial-gradient(1.3px 1.3px at 28px 30px, #fff, transparent); background-size: 47px 37px; }
+.prev-racs .mini, .prev-vonalas .mini, .prev-mm .mini, .prev-pont .mini { background: #fff; border: 1px solid #d6deee; }
+.prev-tabla .mini { background: #22433a; border: 1px solid rgba(255, 255, 255, .18); }
+.prev-ejkek .mini { background: #121b3e; border: 1px solid #28366c; }
+.skin-xp { font-weight: 650; }
+
+/* nyomtatáskor mindig fehér lap, fekete szöveg */
+@media print {
+  :root, :root[data-theme], :root[data-skin] { --bg: #fff; --surface: #fff; --surface-2: #f4f4f4; --text: #000; --muted: #444; --line: #ccc; }
+  :root[data-skin] body { background: #fff !important; }
+}

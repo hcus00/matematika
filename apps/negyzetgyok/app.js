@@ -22,7 +22,7 @@ K.app({
  id:'negyzetgyok',title:'Négyzetgyök',grade:10,icon:'√<i>x</i>',accent:'teal',subtitle:'gyökvonás azonosságai, gyöktelenítés',
  intro:'Gyakorold a négyzetgyökvonást a fogalomtól a gyöktelenítésig! Felül választhatsz: vegyes (főleg számos), csak számos vagy csak betűs feladatok.',
  legacy:[{key:'gyokvadasz',xp:o=>o.xp}],
- ranks:['Magocska','Hajtás','Csemete','Fiatal fa','Terebélyes tölgy','Gyökmester'],
+ master: 'Gyökmester',
  modes:[{id:'mix',name:'Vegyes'},{id:'n',name:'Csak számok'},{id:'b',name:'Csak betűs'}],
  modeNote:'Betűs feladatoknál a gyökjel alatti változók nemnegatívak, a nevezők nem nullák.',
  groups:[{name:'A négyzetgyök',topics:['fog','az','ki','be']},{name:'Azonosságok gyökökkel',topics:['nev']},{name:'Gyöktelenítés',topics:['e1','e2']},{name:'Dolgozat előtt',topics:['mix']}],
