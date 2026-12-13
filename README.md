@@ -54,14 +54,16 @@ szorzattá alakítás az Algebrai kifejezések appban; a Négyzetgyök app csak 
 - **Mentés**: a böngészőben (`localStorage`, kulcs: `matek:<app-id>`); a haladás törölhető.
 - **Haladás és visszatérés**: a főoldalon minden app kártyáján kör alakú haladásjelző (megszerzett / összes csillag),
   „Folytasd, ahol abbahagytad” kártya (az utoljára gyakorolt témát nyitja meg: `apps/<id>/index.html#t=<téma>&l=<szint>`),
-  és közös napi cél (2 kör naponta, egymás utáni napokon nő a sorozat; kulcs: `matek:napi`).
+  és közös napi cél (1, 2, 3 vagy 5 kör naponta, alapból 2; egymás utáni napokon nő a sorozat; kulcs: `matek:napi`).
+- **Haladásod nézet**: a fejléc XP/rang dobozára kattintva nyílik (rangsor, csillagok témánként, statisztika, napi cél választása). A „Vissza” gomb oda visz, ahonnan jöttél, akár egy félbehagyott feladathoz is.
 - **Megjelenések**: az összes appban gyűjtött XP-ért feloldható háttérstílusok, a főoldal „Megjelenés” gombjával választhatók
   (kulcs: `matek:megjelenes`): Négyzetrács (0), Vonalas füzet (300), Milliméterpapír (800), Pontrács (1500),
   Tábla (2500, mindig sötét), Éjkék (4000, mindig sötét). A lista a `core.js`-ben (`K.SKINS`), a stílusok az `app.css` végén vannak.
   Feloldáskor a kör végén értesítés jelenik meg.
 - **Hibajavítás**: a kör végén a rossz vagy fél pontos feladatok listája a helyes válasszal, és egy „Gyakorold újra,
   amit elrontottál” gomb: rövid hibajavító kör új feladatokkal ugyanazokból a témákból, ugyanazon a szinten (XP jár érte, csillag nem).
-- **Hang**: opcionális, alapból kikapcsolt rövid hangjelzés (jó/rossz válasz, siker); a fejléc gombjával kapcsolható, a beállítás minden appra érvényes (`matek:hang`).
+- **Hang**: opcionális, alapból kikapcsolt rövid hangjelzés (jó/rossz válasz, siker); a fejléc gombjával kapcsolható, a beállítás minden appra érvényes (`matek:hang`). A hangok előre kiszámolt WAV-ok, `<audio>` elemmel szólnak, így telefonon (iPhone némító kapcsolója mellett is) működnek.
+- **Lábléc és ikon**: a lábléc közös (`K.footer()`), a favicon az `assets/favicon.svg` (plusz `favicon-32.png`, `apple-touch-icon.png`); új app `index.html`-jébe ezeket is linkeld be.
 - **Hozzáférhetőség**: billentyűzettel kezelhető (Enter = ellenőrzés vagy tovább), látható fókusz,
   `aria` címkék, mobilon is használható, világos és sötét téma, csökkentett mozgás támogatása.
 - **Matematikai jelölés**: tört, gyökjel, hatvány, binomiális együttható egységes megjelenítéssel;

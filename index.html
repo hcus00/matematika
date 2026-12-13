@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matek appok – főoldal</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/app.css">
 <script src="assets/js/core.js"></script>
 <script src="assets/js/apps.js"></script>
 </head>
 <body>
 <div class="page">
-  <div class="top-right row"><button class="btn btn-ghost" type="button" id="skinBtn" aria-expanded="false" aria-controls="skins"><script>document.write(K.svg('palette'))</script> Megjelenés</button><script>document.write(K.themeButton())</script></div>
+  <div class="top-right row"><button class="btn btn-ghost btn-icon" type="button" id="skinBtn" aria-expanded="false" aria-controls="skins" title="Megjelenés" aria-label="Megjelenés"><script>document.write(K.svg('palette'))</script></button><script>document.write(K.themeButton())</script></div>
   <header class="hero">
     <div class="logo"><script>document.write(K.ico("pi"))</script></div>
     <h1>Matek appok</h1>
-    <p>Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszint). Válassz évfolyamot, és gyakorolj!</p>
   </header>
   <section class="card skins" id="skins" hidden></section>
   <section class="dash" id="dash" aria-label="Haladásod"></section>
   <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
   <main id="main"></main>
-  <footer class="app-foot">Minden app ugyanúgy működik: témák elmélettel, három nehézségi szint, 8 feladatos körök, lépésenkénti megoldás. A haladás ebben a böngészőben mentődik.</footer>
+  <script>document.write(K.footer())</script>
 </div>
 <script>
 (function () {
@@ -34,7 +36,7 @@
   function dash() {                              /* folytatás + napi cél */
     let last = null;
     APPS.forEach(a => { const s = load(a.id); if (s && s.last && (!last || s.last.at > last.s.last.at)) last = { a, s }; });
-    const d = K.daily.get(), G = K.daily.goal;
+    const d = K.daily.get(), G = d.goal;
     const cont = last ? `<a class="card continue acc acc-${last.a.accent || 'indigo'}" href="apps/${last.a.id}/index.html#t=${encodeURIComponent(last.s.last.t)}&l=${last.s.last.l}">
         ${K.ico(last.a.icon)}<div><span class="muted small">Folytasd, ahol abbahagytad</span><b class="big">${last.s.last.name}</b>
         <span class="muted small">${last.a.title} · ${LEVELS[last.s.last.l - 1].toLowerCase()} szint</span></div><span class="btn">Folytatás →</span></a>`
@@ -42,10 +44,22 @@
     const goal = `<div class="card"><span class="flame-tile ${d.streak ? '' : 'off'}">${K.svg('flame')}</span><div>
         <span class="muted small">Mai cél: ${G} kör gyakorlás</span>
         <b class="big">${d.done ? 'Teljesítve! 🎉' : `${d.rounds}/${G} kör`}</b>
-        <span class="goal-dots" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < d.rounds ? 'on' : ''}"></i>`).join('')}</span>
-        <span class="muted small">${d.streak ? `${d.streak} napos sorozat${d.done ? '' : ' – ma se szakítsd meg!'}` : 'Teljesítsd a célt egymás utáni napokon, és nő a sorozatod.'}</span></div></div>`;
+        <span class="goal-dots" aria-hidden="true">${Array.from({ length: Math.max(G, Math.min(d.rounds, 10)) }, (_, i) => `<i class="${i < d.rounds ? 'on' : ''}"></i>`).join('')}</span>
+        <span class="muted small">${d.streak ? `${d.streak} napos sorozat${d.done ? '' : ' – ma se szakítsd meg!'}` : 'Teljesítsd a célt egymás utáni napokon, és nő a sorozatod.'}</span>
+        ${K.daily.picker()}</div></div>`;
     document.getElementById('dash').innerHTML = cont + goal;
   }
+  document.getElementById('dash').addEventListener('click', e => {
+    const b = e.target.closest('[data-act="goal"]'); if (!b) return;
+    K.daily.setGoal(b.dataset.n); dash();
+  });
+  /* útlezárás-rajz az üres évfolyamokhoz */
+  const BARRIER = `<svg class="barrier" viewBox="0 0 96 64" aria-hidden="true"><defs><pattern id="stripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="#e8590c"/></pattern></defs>
+    <rect x="16" y="22" width="6" height="36" rx="1.5" fill="#6b7280"/><rect x="74" y="22" width="6" height="36" rx="1.5" fill="#6b7280"/>
+    <rect x="9" y="56" width="20" height="6" rx="2" fill="#4b5563"/><rect x="67" y="56" width="20" height="6" rx="2" fill="#4b5563"/>
+    <circle cx="19" cy="10" r="6" style="fill:#fcc419" stroke="#b07d0a" stroke-width="1.5"/><circle cx="77" cy="10" r="6" style="fill:#fcc419" stroke="#b07d0a" stroke-width="1.5"/>
+    <rect x="17" y="14" width="4" height="10" fill="#6b7280"/><rect x="75" y="14" width="4" height="10" fill="#6b7280"/>
+    <rect x="4" y="24" width="88" height="18" rx="3" fill="url(#stripe)" stroke="#9a3412" stroke-width="2"/></svg>`;
   function render() {
     const tabs = document.getElementById('tabs'), main = document.getElementById('main');
     const tab = (label, val, n) => `<button class="tab" data-g="${val}" aria-current="${val === current ? 'page' : 'false'}">${label}${n === null ? '' : `<span class="count">${n}</span>`}</button>`;
@@ -56,7 +70,7 @@
         <a class="card app-card acc acc-${a.accent || 'indigo'}" href="apps/${a.id}/index.html">
           <div class="card-top">${K.ico(a.icon)}${ring(load(a.id))}</div><h3>${a.title}</h3><span class="tag">${a.tema}</span>
           <p>${a.desc}</p><span class="prog">${progress(load(a.id))}</span><span class="go">Megnyitás →</span></a>`).join('')
-        : '<div class="empty">Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik!</div>'}</div></section>`;
+        : `<div class="empty">${BARRIER}<span>Ehhez az évfolyamhoz még nincs app. Hamarosan érkezik!</span></div>`}</div></section>`;
     }).join('');
     K.fitIcons(main);
   }

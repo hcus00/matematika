@@ -24,7 +24,6 @@ K.app({
  intro:'Gyakorold a kombinatorikát szöveges feladatokkal! Könnyű: alapfeladatok; közepes: egy kiemelt feltétellel; nehéz: összetett feltételek, komplementer módszer.',
  legacy:[{key:'kombi',xp:o=>o.xp}],
  master: 'Kombinatorika-mester',
- footer:'Kerettanterv: NAT 2020 (10. évf., kombinatorika) · Érettségi: középszintű követelmények (sorba rendezések és kiválasztások száma, faktoriális, binomiális együttható)',
  guide:{title:'Hogyan döntsem el, melyik típus?',html:GUIDE},
  groups:[{name:'Sorba rendezés (permutáció)',topics:['pn','pr']},{name:'Kiválasztás',topics:['vn','vr','kn']},{name:'Kihívások',topics:['mix','cls']}],
  topics:[...KEYS.map(k=>({id:k,icon:T[k].ic,name:T[k].n,example:`<span class="m">${T[k].f}</span>`,theory:`<div class="ex-box">${T[k].f}</div>`+T[k].th,gen:l=>make(k,l)})),
