@@ -7,9 +7,9 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/app.css">
-<script src="assets/js/core.js"></script>
-<script src="assets/js/apps.js"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=202612131901">
+<script src="assets/js/core.js?v=202612131901"></script>
+<script src="assets/js/apps.js?v=202612131901"></script>
 </head>
 <body>
 <div class="page">
@@ -22,7 +22,7 @@
   <section class="dash" id="dash" aria-label="Haladásod"></section>
   <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
   <main id="main"></main>
-  <script>document.write(K.footer())</script>
+  <script>try { document.write(K.footer()); } catch (e) { }</script>
 </div>
 <script>
 (function () {
@@ -90,7 +90,7 @@
   const panel = document.getElementById('skins'), btn = document.getElementById('skinBtn');
   btn.addEventListener('click', () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', !panel.hidden); if (!panel.hidden) skins(); });
   panel.addEventListener('click', e => { const b = e.target.closest('[data-skin]'); if (!b || b.disabled) return; K.setSkin(b.dataset.skin); skins(); });
-  dash(); render(); K.fitIcons();
+  [render, dash, () => K.fitIcons()].forEach(f => { try { f(); } catch (e) { console.error(e); } });   // egy hiba ne vigye el a többit
 })();
 </script>
 </body>

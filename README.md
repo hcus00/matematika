@@ -128,3 +128,7 @@ kimarad a vegyes válogatásból.
 
 A korábbi nevek (Polinommester, Hatványmester, Hatványvadász, Gyökvadász, Gyökkereső, Kombi-Kaland)
 régi mappái átirányítanak az új helyre, és az ott gyűjtött XP átkerül az új appba.
+
+## Frissítés közzététele
+
+Módosítás után futtasd: `sh tools/verzio.sh`. Ez a HTML-fájlokban a `.js` és `.css` hivatkozások mögé új verziószámot ír (`?v=…`), így a böngészők nem a régi, gyorsítótárban maradt fájlokat töltik be.
