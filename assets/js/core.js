@@ -103,23 +103,52 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => K.fitIcons());
   K.themeButton = () => `<button class="btn btn-ghost btn-icon" type="button" onclick="K.toggleTheme()" title="Világos vagy sötét megjelenés" aria-label="Világos vagy sötét megjelenés">${K.svg('theme')}</button>`;
 
-  /* ---------- hang: alapból kikapcsolva, a fejléc gombjával kapcsolható (kulcs: matek:hang) ---------- */
+  /* ---------- hang: alapból kikapcsolva, a fejléc gombjával kapcsolható (kulcs: matek:hang) ----------
+     A hangokat egyszer kiszámoljuk WAV-fájlnak, és <audio> elemmel játsszuk le: így telefonon is szól
+     (iPhone-on a némító kapcsoló a Web Audiót elhallgattatja, az <audio> elemet nem).
+     A telefonok csak érintésre indítanak hangot, ezért az első érintéskor „feloldjuk” a lejátszókat. */
   const SOUND_KEY = 'matek:hang';
-  let actx = null;
   K.soundOn = () => { try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { return false; } };
+  const NOTES = { ok: [[660, 0, .2], [880, .09, .25]], half: [[600, 0, .2], [700, .1, .22]], bad: [[220, 0, .25], [180, .12, .3]],
+    win: [[523, 0, .3], [659, .1, .3], [784, .2, .3], [1047, .3, .45]], silent: [] };
+  const wavCache = {};
+  function wav(kind) {                                     // 16 bites, mono PCM WAV egy Blob-URL-ben
+    if (wavCache[kind]) return wavCache[kind];
+    const notes = NOTES[kind] || [], rate = 22050, len = Math.max(.05, ...notes.map(n => n[1] + n[2])) + .02;
+    const n = Math.ceil(len * rate), buf = new ArrayBuffer(44 + 2 * n), v = new DataView(buf);
+    const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, 2 * n, true);
+    const amp = kind === 'bad' ? .45 : .5;
+    for (let i = 0; i < n; i++) {
+      const t = i / rate; let s = 0;
+      notes.forEach(([f, t0, d]) => { const u = t - t0; if (u < 0 || u > d) return;
+        const env = Math.min(1, u / .012) * Math.pow(1 - u / d, 2);
+        const w = kind === 'bad' ? (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * f * u)) : Math.sin(2 * Math.PI * f * u);
+        s += w * env; });
+      v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, s * amp)) * 32767, true);
+    }
+    return (wavCache[kind] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+  }
+  const pool = []; let poolI = 0, unlocked = false;
+  function players() {
+    if (!pool.length && window.Audio) for (let i = 0; i < 3; i++) { const a = new Audio(); a.preload = 'auto'; pool.push(a); }
+    return pool;
+  }
+  function unlock() {                                      // érintéskor (felhasználói műveletben) egyszer elindítjuk mindet
+    if (unlocked || !K.soundOn()) return;
+    unlocked = true;
+    try { players().forEach(a => { a.src = wav('silent'); const p = a.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') unlocked = false; }); }); } catch (e) { unlocked = false; }
+  }
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  K.unlockSound = unlock;
   K.sound = kind => {
-    if (!K.soundOn()) return;
+    if (!K.soundOn() || !NOTES[kind]) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const notes = { ok: [[660, 0], [880, .09]], half: [[600, 0], [700, .1]], bad: [[220, 0], [180, .12]],
-        win: [[523, 0], [659, .1], [784, .2], [1047, .3]] }[kind] || [];
-      notes.forEach(([f, t]) => {
-        const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + t;
-        o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(kind === 'bad' ? .08 : .12, t0 + .015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === 'win' ? .35 : .22));
-        o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .4);
-      });
+      const P = players(); if (!P.length) return;
+      const a = P[poolI++ % P.length];
+      a.pause(); a.src = wav(kind); a.currentTime = 0; a.volume = 1;
+      const p = a.play(); if (p && p.catch) p.catch(() => { });
     } catch (e) { }
   };
   K.soundButton = () => { const on = K.soundOn();
@@ -145,28 +174,44 @@
     })(t0);
   };
 
-  /* ---------- napi cél: minden appban együtt számolva (kulcs: matek:napi) ---------- */
-  const DAILY_KEY = 'matek:napi', GOAL = 2;
+  /* ---------- napi cél: minden appban együtt számolva (kulcs: matek:napi; a cél 1–5 kör, alapból 2) ---------- */
+  const DAILY_KEY = 'matek:napi';
   const ymd = x => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`;
+  const dayRead = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(DAILY_KEY)) || {}; } catch (e) { } return d; };
+  const dayWrite = d => { try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch (e) { } };
+  function dayReach(d) {                                 // ha a mai körök elérik a célt, a mai nap teljesült (sorozat +1)
+    const now = new Date(), today = ymd(now), yest = ymd(new Date(now - 864e5)), goal = d.goal || 2;
+    if (d.day !== today || (d.rounds || 0) < goal || d.goalDay === today) return false;
+    d.streak = d.goalDay === yest ? (d.streak || 0) + 1 : 1; d.goalDay = today; return true;
+  }
   K.daily = {
-    goal: GOAL,
-    get() {                                              // {rounds: mai körök, streak: hány napja teljesül egymás után}
-      let d = {}; try { d = JSON.parse(localStorage.getItem(DAILY_KEY)) || {}; } catch (e) { }
-      const now = new Date(), today = ymd(now), yest = ymd(new Date(now - 864e5));
-      return { rounds: d.day === today ? d.rounds || 0 : 0, streak: d.goalDay === today || d.goalDay === yest ? d.streak || 0 : 0, done: d.goalDay === today, raw: d };
+    goals: [1, 2, 3, 5],
+    get goal() { return dayRead().goal || 2; },
+    get() {                                              // {rounds: mai körök, goal, streak: hány napja teljesül egymás után, done}
+      const d = dayRead(), now = new Date(), today = ymd(now), yest = ymd(new Date(now - 864e5));
+      return { goal: d.goal || 2, rounds: d.day === today ? d.rounds || 0 : 0, streak: d.goalDay === today || d.goalDay === yest ? d.streak || 0 : 0, done: d.goalDay === today, raw: d };
     },
     add() {                                              // egy befejezett kör; true, ha ezzel teljesült a mai cél
-      const g = K.daily.get(), d = g.raw, now = new Date(), today = ymd(now), yest = ymd(new Date(now - 864e5));
-      d.rounds = g.rounds + 1; d.day = today;
-      let reached = false;
-      if (d.rounds === GOAL) { d.streak = d.goalDay === yest ? (d.streak || 0) + 1 : d.goalDay === today ? d.streak : 1; d.goalDay = today; reached = true; }
-      try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch (e) { }
-      return reached;
+      const g = K.daily.get(), d = g.raw;
+      d.rounds = g.rounds + 1; d.day = ymd(new Date());
+      const reached = dayReach(d); dayWrite(d); return reached;
+    },
+    setGoal(n) {                                         // új napi cél; ha a mai körök már elérik, a mai nap is teljesül
+      const g = K.daily.get(), d = g.raw;
+      d.goal = Math.max(1, Math.min(10, +n || 2)); d.rounds = g.rounds; d.day = ymd(new Date());
+      dayReach(d); dayWrite(d);
+    },
+    picker(act = 'goal') {                               // célválasztó gombsor (data-act + data-n)
+      const G = K.daily.goal;
+      return `<div class="seg goal-seg" role="group" aria-label="Napi cél">${K.daily.goals.map(n => `<button type="button" class="${n === G ? 'on' : ''}" aria-pressed="${n === G}" data-act="${act}" data-n="${n}">${n} kör</button>`).join('')}</div>`;
     }
   };
   /* kör alakú haladásjelző (0–1) */
   K.ring = (p, label = '') => { const C = 2 * Math.PI * 17, v = Math.max(0, Math.min(1, p));
     return `<span class="ring" role="img" aria-label="${label}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="ring-bg"/><circle cx="20" cy="20" r="17" class="ring-fg" stroke-dasharray="${(C * v).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${Math.round(v * 100)}%</b></span>`; };
+
+  /* közös lábléc (főoldal és minden app) */
+  K.footer = (extra = '') => `<footer class="app-foot">${extra ? `<p>${extra}</p>` : ''}<p>© ${new Date().getFullYear()} Horváth Bence · Készült a Claude AI segítségével</p></footer>`;
 
   /* ======================================================================
      K.app(cfg) – egy gyakorló app létrehozása
@@ -248,7 +293,7 @@
     }
 
     /* ---------- nézetek ---------- */
-    let V = 'home', VT = null, sure = false;
+    let V = 'home', VT = null, sure = false, PREV = ['home', null];
     const nav = () => `<nav class="tabs" aria-label="Menü">${[['home', K.svg('grid') + ' Témák'], ['all', K.svg('book') + ' Elmélet'], ['badges', `${K.svg('medal')} Jelvények <span class="count">${badgeCount()}/${BADGES.length}</span>`]]
       .map(([v, n]) => `<button class="tab" data-act="go" data-v="${v}" aria-current="${V === v ? 'page' : 'false'}">${n}</button>`).join('')}</nav>`;
     const back = (txt = '← Témák') => `<button class="btn btn-ghost btn-sm" data-act="go" data-v="home">${txt}</button>`;
@@ -284,6 +329,36 @@
         <ul class="badges">${BADGES.map(b => { const has = !!DB.badges[b[0]], c = Math.min(b[4](), b[5]);
           return `<li class="${has ? 'has' : ''}"><span class="ico" aria-hidden="true">${b[1]}</span><div><h3>${b[2]}</h3><p>${b[3]}</p><p class="state">${has ? '✓ Megszerezted' : b[5] > 1 ? `Itt tartasz: ${c} / ${b[5]}` : 'Még nincs meg'}</p></div></li>`; }).join('')}</ul>`,
 
+      stats: () => {                                       // haladás: rang, csillagok, statisztika, napi cél
+        const xp = DB.xp, ri = rankIdx(), nx = RANK_XP[ri + 1], ts = totalStars(), all = topics.length * 3, dl = K.daily.get(), tot = K.totalXP();
+        const skin = K.SKINS.find(k => k.xp > tot), cur = K.SKINS.filter(k => k.xp <= tot).length;
+        const backBtn = PREV[0] === 'practice' ? '← Vissza a feladathoz' : PREV[0] === 'result' ? '← Vissza az eredményhez' : '← Vissza';
+        const ladder = ranks.map((n, i) => `<li class="${i < ri ? 'done' : i === ri ? 'cur' : ''}"><span class="rank-no">${i + 1}</span><b>${n}</b><span class="muted">${RANK_XP[i]} XP</span>${i < ri ? K.svg('check') : i === ri ? '<span class="here">itt tartasz</span>' : ''}</li>`).join('');
+        const lvStars = id => [1, 2, 3].map(l => `<span class="${hasStar(id, l) ? 'on' : ''}" title="${levels[l - 1]} szint">★</span>`).join('');
+        const tbl = groups().map(g => `<h3>${g.name}</h3><ul class="star-list">${g.topics.map(id => `<li>${K.ico(byId[id].icon || (byId[id].mix ? 'dice' : '?'), 'sm')}<span class="sl-name">${byId[id].name}</span><span class="lv-stars" aria-label="${starCount(id)} csillag a 3-ból">${lvStars(id)}</span></li>`).join('')}</ul>`).join('');
+        return `<div class="bar-top">${`<button class="btn btn-ghost btn-sm" data-act="back">${backBtn}</button>`}<h2>Haladásod</h2></div>
+        <div class="stats-grid"><div class="st-col">
+          <section class="card st-rank"><h3>Rangod: ${ranks[ri]}</h3>
+            <p class="big-xp"><b>${xp}</b> XP</p>
+            <p class="muted">${nx ? `Még <b>${nx - xp} XP</b>, és ${ranks[ri + 1]} leszel.` : 'Elérted a legmagasabb rangot!'}</p>
+            <ol class="ladder">${ladder}</ol>
+            <p class="muted small">XP-t minden helyes válaszért kapsz: nehezebb szinten többet, és egymás utáni jó válaszokért bónuszt.</p></section>
+          <section class="card st-goal"><h3>${K.svg('flame')} Napi cél</h3>
+            <p>Ma: <b>${dl.rounds}/${dl.goal}</b> kör${dl.done ? ' · <b class="ok-t">teljesítve!</b>' : ''}</p>
+            <span class="goal-dots" aria-hidden="true">${Array.from({ length: Math.max(dl.goal, Math.min(dl.rounds, 10)) }, (_, i) => `<i class="${i < dl.rounds ? 'on' : ''}"></i>`).join('')}</span>
+            <p>Sorozat: <b>${dl.streak}</b> nap</p>
+            <p class="muted small">Hány kört szeretnél naponta teljesíteni? (Minden appban közös.)</p>${K.daily.picker()}</section></div>
+          <div class="st-col"><section class="card st-stars"><div class="st-head"><h3>Csillagok</h3>${K.ring(all ? ts / all : 0, `${ts} csillag a ${all}-ből`)}</div>
+            <p class="muted small">${ts}/${all} csillag. Témánként szintenként egy szerezhető (legalább 70%).</p>${tbl}</section>
+          <section class="card st-nums"><h3>Statisztika</h3><dl class="nums">
+            <div><dt>Helyes válasz</dt><dd>${DB.st.ok}</dd></div><div><dt>Sikeres kör</dt><dd>${DB.st.rounds}</dd></div>
+            <div><dt>Hibátlan kör</dt><dd>${DB.st.perfect}</dd></div><div><dt>Leghosszabb sorozat</dt><dd>${DB.st.best}</dd></div>
+            <div><dt>Gyakorlónapok egymás után</dt><dd>${DB.st.days}</dd></div><div><dt>Jelvények</dt><dd>${badgeCount()}/${BADGES.length}</dd></div></dl>
+            <h3>Az összes appban</h3><p><b>${tot} XP</b> · ${cur}/${K.SKINS.length} megjelenés feloldva</p>
+            <p class="muted small">${skin ? `Következő megjelenés: <b>${skin.name}</b>, még ${skin.xp - tot} XP.` : 'Minden megjelenést feloldottál!'} A főoldalon a ${K.svg('palette')} gombbal választhatsz.</p></section></div>
+        </div>`;
+      },
+
       practice: () => {
         const T = R.task, done = R.over;
         const dots = Array.from({ length: R.n }, (_, i) => `<span class="dot ${R.res[i] === 1 ? 'ok' : R.res[i] === 0 ? 'no' : R.res[i] > 0 ? 'half' : ''}${i === R.i && !done ? ' now' : ''}"></span>`).join('');
@@ -315,7 +390,7 @@
       result: () => {
         const E = R.end, t = R.topic, n = R.n, up = !R.fix && R.level < 3 && E.pass, dl = K.daily.get();
         const daily = `<div class="fb ${E.goal ? 'gold' : 'info'} daily-note">${K.svg('flame')} ${E.goal ? `<b>Mai cél teljesítve!</b> ${dl.streak > 1 ? `${dl.streak} napos sorozat, csak így tovább!` : 'Elindult a sorozatod: holnap is gyere vissza, és folytatódik!'}`
-          : dl.done ? `Mai cél: kész (${dl.rounds} kör). Sorozat: <b>${dl.streak}</b> nap.` : `Mai cél: <b>${dl.rounds}/${K.daily.goal}</b> kör. Még ${K.daily.goal - dl.rounds} kör, és teljesíted!`}</div>`;
+          : dl.done ? `Mai cél: kész (${dl.rounds} kör). Sorozat: <b>${dl.streak}</b> nap.` : `Mai cél: <b>${dl.rounds}/${dl.goal}</b> kör. Még ${dl.goal - dl.rounds} kör, és teljesíted!`} <button class="btn-link" data-act="stats">Cél módosítása</button></div>`;
         const missList = R.miss.length ? `<details class="card misses"><summary>Ezeket érdemes átnézni (${R.miss.length})</summary><ol>${R.miss.map(m =>
           `<li><div class="miss-q">${m.q}</div><div class="miss-a">Helyes válasz: <span class="answer">${m.a}</span></div></li>`).join('')}</ol></details>` : '';
         const fixBtn = R.miss.length ? `<button class="btn ${up ? 'btn-ghost' : ''}" data-act="fix">Gyakorold újra, amit elrontottál (${Math.max(3, R.miss.length)} feladat)</button>` : '';
@@ -328,7 +403,7 @@
         return `<section class="card result">${head}
           <div class="stamp g${E.grade}" aria-label="Osztályzat: ${E.grade}">${E.grade}</div>
           <p>${K.num(E.sc)} pont a ${n}-ből · <b>+${R.gain} XP</b>. ${msg}</p>
-          ${starLine}${E.rankUp ? `<div class="fb gold">🎉 Új rang: <b>${ranks[rankIdx()]}</b></div>` : ''}${badgeNote(R.won)}${R.skins && R.skins.length ? `<div class="fb gold">${K.svg('palette')} Új megjelenést oldottál fel: <b>${R.skins.map(x => x.name).join(', ')}</b>! A főoldalon a <b>Megjelenés</b> gombbal választhatod ki.</div>` : ''}${daily}
+          ${starLine}${E.rankUp ? `<div class="fb gold">🎉 Új rang: <b>${ranks[rankIdx()]}</b></div>` : ''}${badgeNote(R.won)}${R.skins && R.skins.length ? `<div class="fb gold">${K.svg('palette')} Új megjelenést oldottál fel: <b>${R.skins.map(x => x.name).join(', ')}</b>! A főoldalon a ${K.svg('palette')} <b>Megjelenés</b> gombbal választhatod ki.</div>` : ''}${daily}
           <div class="row center">${up ? `<button class="btn" data-act="restart" data-topic="${t.id}" data-level="${R.level + 1}">Tovább: ${levels[R.level].toLowerCase()} szint</button>` : ''}
           ${fixBtn}
           <button class="btn ${up || R.miss.length ? 'btn-ghost' : ''}" data-act="restart" data-topic="${t.id}" data-level="${R.level}">Új kör ezen a szinten</button>
@@ -470,7 +545,10 @@
       reset: () => { if (sure) { DB = fresh(); save(); go('home'); } else { sure = true; render(); } },
       check, hint: () => { R.hint = true; render(); },
       fix: () => startFix(),
-      sound: () => { try { localStorage.setItem(SOUND_KEY, K.soundOn() ? '0' : '1'); } catch (e) { } $('.head-sound').innerHTML = K.soundButton(); K.sound('ok'); },
+      sound: () => { try { localStorage.setItem(SOUND_KEY, K.soundOn() ? '0' : '1'); } catch (e) { } $('.head-sound').innerHTML = K.soundButton(); K.unlockSound(); K.sound('ok'); },
+      stats: () => { if (V !== 'stats') PREV = [V, VT]; go('stats'); },
+      back: () => go(...PREV),
+      goal: d => { K.daily.setGoal(d.n); render(); },
       giveup: () => finish(0, 'Itt a megoldás. A következőt próbáld meg egyedül!'),
       choose: d => { const T = R.task, i = +d.i; R.sel = i; const ok = T.options[i] === T.answer; finish(ok ? (R.hint ? 0.5 : 1) : 0, ok ? 'Helyes!' : 'Nem egészen.'); },
       next: () => { R.i++; if (R.i >= R.n) return end(); newTask(); render(true); },
@@ -491,9 +569,9 @@
       root.innerHTML = `<header class="app-head">
           <a class="btn btn-ghost btn-sm" href="${cfg.home || '../../index.html'}">← Főoldal</a>
           <div class="app-title">${K.ico(cfg.icon, 'lg')}<div><h1>${cfg.title}</h1><p>${cfg.grade}. évfolyam · ${cfg.subtitle}</p></div></div>
-          <div class="xp" id="xp"></div><span class="head-theme"><span class="head-sound">${K.soundButton()}</span>${K.themeButton()}</span></header>
+          <button type="button" class="xp" id="xp" data-act="stats" title="Haladásod és napi cél" aria-label="Haladásod és napi cél megnyitása"></button><span class="head-theme"><span class="head-sound">${K.soundButton()}</span>${K.themeButton()}</span></header>
         <main id="view"></main>
-        <footer class="app-foot">${cfg.footer || 'NAT 2020 · középszintű matematika'} · A haladásod ebben a böngészőben mentődik.</footer>`;
+        ${K.footer('A haladásod ebben a böngészőben mentődik.')}`;
       root.addEventListener('click', ev => { const el = ev.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) { ev.preventDefault(); ACT[el.dataset.act](el.dataset); } });
       root.addEventListener('input', ev => {
         if (!R) return;
