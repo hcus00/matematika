@@ -1,4 +1,4 @@
-# Matek appok
+# Matekpálya
 
 Gyakorló alkalmazások középiskolásoknak (NAT 2020, középszintű matematika, 9–12. évfolyam).
 Tiszta HTML + CSS + JavaScript: nincs telepítés és nincs fordítás. Az oldalak GitHub Pages-en
