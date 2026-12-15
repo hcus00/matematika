@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Matek appok – közös matematikai segédfüggvények (K.*)
+   Matekpálya – közös matematikai segédfüggvények (K.*)
    Minden app használhatja őket: véletlenszámok, megjelenítés (tört, gyök,
    hatvány, binomiális együttható), számválaszok beolvasása és ellenőrzése.
    ========================================================================== */

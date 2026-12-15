@@ -524,6 +524,54 @@ button.xp:focus-visible { background: var(--accent-soft); border-color: var(--li
 .app-foot p { margin: 2px 0; }
 .top-right { gap: 6px; }
 @media (max-width: 600px) {
-  .top-right { margin-bottom: 4px; }
+  .top-right { margin-bottom: 14px; }
   .hero { margin-top: 0; }
 }
+
+/* ---------- főoldal: üdvözlés és profil (név, összesített XP, statisztika) ---------- */
+.hero .hello { margin: 2px 0 0; color: var(--muted); font-size: 17px; }
+.hero .hello:empty { display: none; }
+.profile { margin: 0 0 14px; display: flex; flex-direction: column; gap: 12px; }
+.pf-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--gold)); color: var(--accent-ink); font: 700 24px Georgia, "Times New Roman", serif; }
+.avatar svg.i { width: 28px; height: 28px; }
+.pf-name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pf-name .big { font-size: 20px; overflow-wrap: anywhere; }
+.name-form { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.name-form .row { display: flex; gap: 8px; flex-wrap: nowrap; }
+.name-form .inp { flex: 1; min-width: 0; font-size: 17px; padding: 6px 10px; }
+.pf-xp { display: flex; flex-direction: column; align-items: flex-end; }
+.pf-xp b { font-size: 26px; font-family: Georgia, "Times New Roman", serif; }
+.pf-skin-t { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.pf-skin-t .btn-link { display: inline-flex; align-items: center; gap: 4px; }
+.pf-skin-t .btn-link svg.i { width: 16px; height: 16px; }
+.pf-bar { display: block; height: 9px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); margin-top: 6px; overflow: hidden; }
+.pf-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); }
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0; }
+.pf-stats div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.pf-stats dd { margin: 0; font-size: 19px; font-weight: 800; } .pf-stats dt { font-size: 12px; color: var(--muted); }
+@media (max-width: 600px) {
+  .pf-head { flex-wrap: nowrap; gap: 10px; } .avatar { width: 44px; height: 44px; font-size: 20px; }
+  .pf-name .big { font-size: 18px; } .pf-xp b { font-size: 21px; }
+  .pf-head:has(.name-form) { flex-wrap: wrap; } .pf-head:has(.name-form) .pf-name { flex: 1 1 100%; order: 3; }
+  .pf-skin-t { font-size: 13px; }
+  .pf-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; } .pf-stats div { padding: 4px 8px; }
+  .pf-stats dd { font-size: 16px; } .pf-stats dt { font-size: 11px; line-height: 1.25; }
+}
+
+/* ---------- ismétlő kör ---------- */
+.card.review { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; border-left: 4px solid var(--gold); }
+.card.review > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.review-hint { display: flex; align-items: center; gap: 6px; } .review-hint svg.i { width: 18px; height: 18px; }
+@media (max-width: 600px) { .card.review { flex-wrap: wrap; } .card.review .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* ---------- főoldal: kis profil-gomb a jobb felső sarokban; rákattintva nyílik a profilkártya ---------- */
+.pf-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; max-width: 220px; }
+.pf-chip .avatar.sm { width: 32px; height: 32px; font-size: 16px; }
+.pf-chip-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+.pf-chip-t b { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-chip-t span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.pf-chip[aria-expanded="true"] { border-color: var(--accent); }
+.profile[hidden] { display: none; }
+.top-right { align-items: center; }

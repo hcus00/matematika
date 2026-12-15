@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Matek appok – közös motor
+   Matekpálya – közös motor
    Egy app csak a tartalmát írja le (témák, feladatgenerátorok, elmélet), és
    meghívja a K.app({...}) függvényt. A felület, a játékmenet, a pontozás, az
    XP, a csillagok, a jelvények és a mentés minden appban ugyanaz.
@@ -43,6 +43,26 @@
     { id: 'pont', name: 'Pontrács', xp: 1500, desc: 'pontozott, letisztult' },
     { id: 'tabla', name: 'Tábla', xp: 2500, desc: 'sötétzöld, krétaszerű', dark: true },
     { id: 'ejkek', name: 'Éjkék', xp: 4000, desc: 'mélykék, csillagos', dark: true }];
+  K.SITE = 'Matekpálya';
+  /* összesítés az összes app mentéséből (főoldal profil) */
+  K.allStats = () => {
+    const a = { xp: 0, stars: 0, total: 0, badges: 0, ok: 0, rounds: 0, perfect: 0, best: 0, apps: 0 };
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+      if (!/^matek:/.test(k)) continue;
+      try { const o = JSON.parse(localStorage.getItem(k)); if (!o || o.v !== 1 || typeof o.xp !== 'number') continue;
+        const st = o.st || {}; a.apps++; a.xp += o.xp; a.total += o.total || 0;
+        a.stars += Object.values(o.lv || {}).reduce((x, l) => x + Object.keys(l).length, 0);
+        a.badges += Object.keys(o.badges || {}).length; a.ok += st.ok || 0; a.rounds += st.rounds || 0; a.perfect += st.perfect || 0;
+        a.best = Math.max(a.best, st.best || 0); } catch (e) { } } } catch (e) { }
+    return a;
+  };
+  /* név / becenév (kulcs: matek:nev) – csak ebben a böngészőben tárolódik */
+  const NAME_KEY = 'matek:nev';
+  K.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  K.DEFAULT_NAME = 'Dani';
+  K.name = () => { try { return (localStorage.getItem(NAME_KEY) || '').trim() || K.DEFAULT_NAME; } catch (e) { return K.DEFAULT_NAME; } };
+  K.nameHtml = () => K.esc(K.name());
+  K.setName = n => { n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, 20); try { n ? localStorage.setItem(NAME_KEY, n) : localStorage.removeItem(NAME_KEY); } catch (e) { } return n; };
   K.totalXP = () => {                                    // minden app mentéséből összeadva
     let t = 0;
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
@@ -226,7 +246,7 @@
     const KEY = 'matek:' + cfg.id;
 
     /* ---------- mentés ---------- */
-    const fresh = () => ({ v: 1, xp: 0, lv: {}, badges: {}, mode: cfg.modes ? cfg.modes[0].id : null,
+    const fresh = () => ({ v: 1, xp: 0, lv: {}, badges: {}, tp: {}, mode: cfg.modes ? cfg.modes[0].id : null,
       st: { ok: 0, run: 0, best: 0, perfect: 0, rounds: 0, hard5: 0, day: '', days: 0, tags: {}, seen: {} } });
     let DB = fresh();
     try {
@@ -287,7 +307,9 @@
     }
     function newTask() {
       let T;
-      for (let i = 0; i < 40; i++) { T = make(R.topic, R.level, DB.mode); if (!R.used.includes(T.key || T.q)) break; }
+      const P = R.plan && R.plan[R.i];                     // ismétlő kör: minden feladatnak saját témája és szintje van
+      if (P) R.level = P.level;
+      for (let i = 0; i < 40; i++) { T = P ? make(P.src, P.level, DB.mode, true) : make(R.topic, R.level, DB.mode); if (!R.used.includes(T.key || T.q)) break; }
       R.used.push(T.key || T.q);
       Object.assign(R, { task: T, tries: 0, hint: false, over: false, fb: '', val: '', fv: {}, sel: -1 });
     }
@@ -302,6 +324,12 @@
     const modeSeg = () => (cfg.modes ? `<div class="mode"><span class="muted">${cfg.modeLabel || 'Feladatok'}:</span><div class="seg" role="group" aria-label="${cfg.modeLabel || 'Feladatok'}">${cfg.modes.map(m =>
       `<button class="${DB.mode === m.id ? 'on' : ''}" aria-pressed="${DB.mode === m.id}" data-act="mode" data-mode="${m.id}">${m.name}</button>`).join('')}</div>${cfg.modeNote ? `<span class="muted small">${cfg.modeNote}</span>` : ''}</div>` : '');
 
+    function reviewCard() {
+      const L = reviewPick();
+      if (!L) return `<p class="muted small review-hint">${K.svg('dice')} Ha már legalább két témát gyakoroltál, itt <b>ismétlő kört</b> is indíthatsz.</p>`;
+      return `<div class="card review">${K.ico('dice')}<div><b>Ismétlő kör</b><span class="muted small">Vegyesen azokból a témákból, amelyeket régen gyakoroltál, vagy ahol többet hibáztál: ${L.map(x => `<b>${x.t.name}</b>`).join(', ')}.</span></div>
+        <button class="btn" data-act="review">Ismétlés →</button></div>`;
+    }
     function card(t) {
       return `<article class="card topic">
         <div class="topic-head">${K.ico(t.icon || (t.mix ? 'dice' : '?'))}<h3>${t.name}</h3>${starsHtml(t.id)}</div>
@@ -313,7 +341,7 @@
     const groups = () => cfg.groups || [{ name: 'Témák', topics: topics.map(t => t.id) }];
 
     const VIEWS = {
-      home: () => nav() + (DB.last && byId[DB.last.t] ? `<div class="card continue">${K.ico(byId[DB.last.t].icon || 'dice')}<div><span class="muted small">Folytasd, ahol abbahagytad</span><b>${byId[DB.last.t].name}</b><span class="muted small">${levels[DB.last.l - 1]} szint</span></div><button class="btn" data-act="restart" data-topic="${DB.last.t}" data-level="${DB.last.l}">Folytatás →</button></div>` : '') + `<p class="lead">${cfg.intro || ''} Egy kör ${N} feladat. Minden témában három szint van; ha egy szinten legalább 70%-ot érsz el, csillagot kapsz.</p>` + modeSeg() +
+      home: () => nav() + (DB.last && byId[DB.last.t] ? `<div class="card continue">${K.ico(byId[DB.last.t].icon || 'dice')}<div><span class="muted small">Folytasd, ahol abbahagytad</span><b>${byId[DB.last.t].name}</b><span class="muted small">${levels[DB.last.l - 1]} szint</span></div><button class="btn" data-act="restart" data-topic="${DB.last.t}" data-level="${DB.last.l}">Folytatás →</button></div>` : '') + `<p class="lead">${K.name() ? `<b>Szia, ${K.nameHtml()}!</b> ` : ''}${cfg.intro || ''} Egy kör ${N} feladat. Minden témában három szint van; ha egy szinten legalább 70%-ot érsz el, csillagot kapsz.</p>` + reviewCard() + modeSeg() +
         groups().map(g => `<section class="group"><h2>${g.name}</h2><div class="grid">${g.topics.map(id => card(byId[id])).join('')}</div></section>`).join('') +
         (cfg.guide ? `<details class="card guide"><summary>🧭 ${cfg.guide.title}</summary>${cfg.guide.html}</details>` : '') +
         `<p class="foot-tools"><button class="btn-link" data-act="reset">${sure ? 'Biztosan törlöd az összes haladásodat? Kattints még egyszer!' : 'Haladás törlése'}</button></p>`,
@@ -336,7 +364,7 @@
         const ladder = ranks.map((n, i) => `<li class="${i < ri ? 'done' : i === ri ? 'cur' : ''}"><span class="rank-no">${i + 1}</span><b>${n}</b><span class="muted">${RANK_XP[i]} XP</span>${i < ri ? K.svg('check') : i === ri ? '<span class="here">itt tartasz</span>' : ''}</li>`).join('');
         const lvStars = id => [1, 2, 3].map(l => `<span class="${hasStar(id, l) ? 'on' : ''}" title="${levels[l - 1]} szint">★</span>`).join('');
         const tbl = groups().map(g => `<h3>${g.name}</h3><ul class="star-list">${g.topics.map(id => `<li>${K.ico(byId[id].icon || (byId[id].mix ? 'dice' : '?'), 'sm')}<span class="sl-name">${byId[id].name}</span><span class="lv-stars" aria-label="${starCount(id)} csillag a 3-ból">${lvStars(id)}</span></li>`).join('')}</ul>`).join('');
-        return `<div class="bar-top">${`<button class="btn btn-ghost btn-sm" data-act="back">${backBtn}</button>`}<h2>Haladásod</h2></div>
+        return `<div class="bar-top">${`<button class="btn btn-ghost btn-sm" data-act="back">${backBtn}</button>`}<h2>${K.name() ? `${K.nameHtml()} haladása` : 'Haladásod'}</h2></div>
         <div class="stats-grid"><div class="st-col">
           <section class="card st-rank"><h3>Rangod: ${ranks[ri]}</h3>
             <p class="big-xp"><b>${xp}</b> XP</p>
@@ -378,7 +406,7 @@
             (hint && !R.hint && !R.tries ? `<button class="btn btn-ghost" data-act="hint">${K.svg('bulb')} Tipp</button>` : '') +
             (T.type !== 'choice' ? '<button class="btn btn-ghost" data-act="giveup">Megoldás megmutatása</button>' : '');
         return `<div class="bar-top">${back()}<h2>${K.ico(R.topic.icon || 'dice', 'sm')} ${R.topic.name}</h2></div>
-          <div class="practice-meta">${levelSeg(R.topic.id, 'restart')}<span class="muted small">Szintváltáskor új kör indul.</span></div>
+          <div class="practice-meta">${R.review ? `<span class="tag">${T.topic.name} · ${levels[R.level - 1].toLowerCase()} szint</span>` : `${levelSeg(R.topic.id, 'restart')}<span class="muted small">Szintváltáskor új kör indul.</span>`}</div>
           <div class="dots" aria-label="${R.i + 1}. feladat a ${R.n}-ből">${dots}<span class="muted small">${R.fix ? 'Hibajavító kör · ' : ''}${R.i + 1}. feladat a ${R.n}-ből${R.streak > 1 ? ` <span class="streak">${K.svg('flame')} ${R.streak}</span>` : ''}</span></div>
           <section class="card task ${R.anim || ''}"><div class="cap">${T.cap || ''}</div><div class="q">${T.q}</div></section>
           ${ans}<div class="row actions">${acts}</div>
@@ -388,25 +416,27 @@
       },
 
       result: () => {
-        const E = R.end, t = R.topic, n = R.n, up = !R.fix && R.level < 3 && E.pass, dl = K.daily.get();
+        const E = R.end, t = R.topic, n = R.n, rev = !!t.review, up = !R.fix && !rev && R.level < 3 && E.pass, dl = K.daily.get();
         const daily = `<div class="fb ${E.goal ? 'gold' : 'info'} daily-note">${K.svg('flame')} ${E.goal ? `<b>Mai cél teljesítve!</b> ${dl.streak > 1 ? `${dl.streak} napos sorozat, csak így tovább!` : 'Elindult a sorozatod: holnap is gyere vissza, és folytatódik!'}`
           : dl.done ? `Mai cél: kész (${dl.rounds} kör). Sorozat: <b>${dl.streak}</b> nap.` : `Mai cél: <b>${dl.rounds}/${dl.goal}</b> kör. Még ${dl.goal - dl.rounds} kör, és teljesíted!`} <button class="btn-link" data-act="stats">Cél módosítása</button></div>`;
         const missList = R.miss.length ? `<details class="card misses"><summary>Ezeket érdemes átnézni (${R.miss.length})</summary><ol>${R.miss.map(m =>
           `<li><div class="miss-q">${m.q}</div><div class="miss-a">Helyes válasz: <span class="answer">${m.a}</span></div></li>`).join('')}</ol></details>` : '';
         const fixBtn = R.miss.length ? `<button class="btn ${up ? 'btn-ghost' : ''}" data-act="fix">Gyakorold újra, amit elrontottál (${Math.max(3, R.miss.length)} feladat)</button>` : '';
-        const head = R.fix ? `<h2>${K.ico(t.icon || 'dice', 'sm')} Hibajavító kör · ${levels[R.level - 1].toLowerCase()} szint</h2>`
+        const head = R.review ? `<h2>${K.ico('dice', 'sm')} Ismétlő kör</h2><p class="muted small">Témák: ${R.revTopics.join(', ')}</p>`
+          : R.fix ? `<h2>${K.ico(t.icon || 'dice', 'sm')} Hibajavító kör${rev ? '' : ` · ${levels[R.level - 1].toLowerCase()} szint`}</h2>`
           : `<h2>${K.ico(t.icon || 'dice', 'sm')} ${t.name} · ${levels[R.level - 1].toLowerCase()} szint</h2>`;
-        const msg = R.fix ? (E.sc === n ? 'Most már megy, szép javítás!' : E.pass ? 'Sokat javultál! Ami még nem ment, azt nézd át lent.' : 'Még gyakorold ezeket: nézd meg a lépéseket, és próbáld újra!')
-          : E.sc === n ? 'Hibátlan kör, gratulálok!' : SAY[E.grade];
-        const starLine = R.fix ? '<p class="muted small">A hibajavító kör nem ad csillagot, de XP-t igen.</p>'
+        const msg = R.review ? (E.sc === n ? 'Hibátlan ismétlés, ezek a témák biztosan mennek!' : E.pass ? 'Jól ment az ismétlés! Ami még nem megy, azt nézd át lent.' : 'Ezekre a témákra érdemes még időt szánni: nézd meg a levezetéseket!')
+          : R.fix ? (E.sc === n ? 'Most már megy, szép javítás!' : E.pass ? 'Sokat javultál! Ami még nem ment, azt nézd át lent.' : 'Még gyakorold ezeket: nézd meg a lépéseket, és próbáld újra!')
+          : E.sc === n ? (K.name() ? `Hibátlan kör, gratulálok, ${K.nameHtml()}!` : 'Hibátlan kör, gratulálok!') : SAY[E.grade];
+        const starLine = R.review ? '<p class="muted small">Az ismétlő kör nem ad csillagot, de XP-t igen.</p>' : R.fix ? '<p class="muted small">A hibajavító kör nem ad csillagot, de XP-t igen.</p>'
           : `<p>${E.pass ? (E.fresh ? 'Megszerezted ennek a szintnek a csillagát! ★' : 'Ennek a szintnek a csillaga már megvan.') : `A szint csillagához legalább ${K.num(n * PASS)} pont kell (70%).`}</p><p class="result-stars${E.fresh ? ' fresh' : ''}">${starsHtml(t.id)}</p>`;
         return `<section class="card result">${head}
           <div class="stamp g${E.grade}" aria-label="Osztályzat: ${E.grade}">${E.grade}</div>
           <p>${K.num(E.sc)} pont a ${n}-ből · <b>+${R.gain} XP</b>. ${msg}</p>
-          ${starLine}${E.rankUp ? `<div class="fb gold">🎉 Új rang: <b>${ranks[rankIdx()]}</b></div>` : ''}${badgeNote(R.won)}${R.skins && R.skins.length ? `<div class="fb gold">${K.svg('palette')} Új megjelenést oldottál fel: <b>${R.skins.map(x => x.name).join(', ')}</b>! A főoldalon a ${K.svg('palette')} <b>Megjelenés</b> gombbal választhatod ki.</div>` : ''}${daily}
+          ${starLine}${E.rankUp ? `<div class="fb gold">🎉 ${K.name() ? `Gratulálok, ${K.nameHtml()}! ` : ''}Új rang: <b>${ranks[rankIdx()]}</b></div>` : ''}${badgeNote(R.won)}${R.skins && R.skins.length ? `<div class="fb gold">${K.svg('palette')} Új megjelenést oldottál fel: <b>${R.skins.map(x => x.name).join(', ')}</b>! A főoldalon a ${K.svg('palette')} <b>Megjelenés</b> gombbal választhatod ki.</div>` : ''}${daily}
           <div class="row center">${up ? `<button class="btn" data-act="restart" data-topic="${t.id}" data-level="${R.level + 1}">Tovább: ${levels[R.level].toLowerCase()} szint</button>` : ''}
           ${fixBtn}
-          <button class="btn ${up || R.miss.length ? 'btn-ghost' : ''}" data-act="restart" data-topic="${t.id}" data-level="${R.level}">Új kör ezen a szinten</button>
+          ${rev ? `<button class="btn ${R.miss.length ? 'btn-ghost' : ''}" data-act="review">Új ismétlő kör</button>` : `<button class="btn ${up || R.miss.length ? 'btn-ghost' : ''}" data-act="restart" data-topic="${t.id}" data-level="${R.level}">Új kör ezen a szinten</button>`}
           ${t.theory ? `<button class="btn btn-ghost" data-act="theory" data-topic="${t.id}">Elmélet</button>` : ''}<button class="btn btn-ghost" data-act="go" data-v="home">Témák</button></div></section>${missList}`;
       }
     };
@@ -443,7 +473,7 @@
         if (R.anim === 'anim-bad' && inp && !R.over) { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); }
         R.anim = '';
       }
-      if (V === 'result') setTimeout(() => { const E = R.end; if (E.fresh || E.rankUp || E.goal || R.skins.length || E.sc === R.n) { K.confetti(E.sc === R.n ? 160 : 110); K.sound('win'); } }, 350);
+      if (V === 'result') setTimeout(() => { const E = R && R.end; if (V !== 'result' || !E) return; if (E.fresh || E.rankUp || E.goal || R.skins.length || E.sc === R.n) { K.confetti(E.sc === R.n ? 160 : 110); K.sound('win'); } }, 350);
       if (V === 'practice') {
         const T = R.task, inp = $('#ans');
         if (inp) { inp.value = R.val; preview(); }
@@ -463,6 +493,30 @@
       level = +level || levelOf(id); CH[id] = level; queue = [];
       R = { topic: t, level, n: N, i: 0, res: [], miss: [], streak: 0, gain: 0, won: [], used: [], rank0: rankIdx() };
       DB.last = { t: id, l: level, name: t.name, at: Date.now() }; save(); R.tot0 = K.totalXP();
+      newTask(); go('practice');
+    }
+    /* ---------- ismétlő kör: régen gyakorolt vagy sok hibával járó témákból ----------
+       DB.tp[téma] = { h: az utolsó 10 válasz pontja (0 / 0,5 / 1), at: utolsó gyakorlás ideje, l: utolsó szint } */
+    const REV = { id: '_rev', name: 'Ismétlő kör', icon: 'dice', review: true };
+    function reviewPick() {
+      const now = Date.now(), cand = plain.filter(t => (DB.tp[t.id] && DB.tp[t.id].h.length) || starCount(t.id));
+      if (cand.length < 2) return null;
+      const L = cand.map(t => {
+        const r = DB.tp[t.id] || { h: [], at: 0 }, acc = r.h.length ? r.h.reduce((a, b) => a + b, 0) / r.h.length : .8;
+        const days = r.at ? (now - r.at) / 864e5 : 30, top = [3, 2, 1].find(l => hasStar(t.id, l)) || 1;
+        let level = r.l || top; if (acc < .6 && level > 1) level--;
+        return { t, level, acc, days, w: (1 - acc) * 3 + Math.min(days, 30) / 6 + Math.random() * .3 };
+      }).sort((a, b) => b.w - a.w).slice(0, 4);
+      return L;
+    }
+    function startReview() {
+      const L = reviewPick(); if (!L) return;
+      const W = L.reduce((a, x) => a + x.w + .2, 0), plan = [];
+      L.forEach(x => { const k = Math.max(1, Math.round(N * (x.w + .2) / W)); for (let i = 0; i < k; i++) plan.push({ src: x.t, level: x.level }); });
+      while (plan.length > N) plan.splice(plan.findIndex(p => plan.filter(q => q.src === p.src).length > 1), 1);
+      let j = 0; while (plan.length < N) plan.push({ src: L[j % L.length].t, level: L[j++ % L.length].level });
+      queue = [];
+      R = { tot0: K.totalXP(), topic: REV, level: plan[0].level, n: N, plan: K.shuffle(plan), review: true, revTopics: L.map(x => x.t.name), i: 0, res: [], miss: [], streak: 0, gain: 0, won: [], used: [], rank0: rankIdx() };
       newTask(); go('practice');
     }
     function startFix() {                                  // hibajavító kör: új feladatok a hibásak témáiból, ugyanazon a szinten
@@ -508,6 +562,8 @@
         DB.xp += x; R.gain += x;
         extra = ` <b>+${x} XP</b>${R.streak > 2 ? ` <span class="streak">${K.svg('flame')} ${R.streak} jó egymás után</span>` : ''}${score < 1 ? ' (tipp vagy második próbálkozás: fél pont)' : ''}`;
       } else R.streak = 0;
+      const tr = DB.tp[T.topic.id] || (DB.tp[T.topic.id] = { h: [], at: 0, l: 1 });
+      tr.h.push(score); if (tr.h.length > 10) tr.h.shift(); tr.at = Date.now(); tr.l = R.level;
       if (score === 1) { st.run++; st.best = Math.max(st.best, st.run); (T.tags || []).forEach(t => (st.tags[t] = (st.tags[t] || 0) + 1)); }
       else st.run = 0;
       save();
@@ -525,7 +581,7 @@
       let fresh = false;
       const goal = K.daily.add();
       R.skins = K.newSkins(R.tot0 || 0, K.totalXP());
-      if (R.fix) { save(); R.won.push(...award()); R.end = { sc, grade, pass, fresh: false, rankUp: rankIdx() > R.rank0, goal }; return go('result'); }
+      if (R.fix || R.review) { save(); R.won.push(...award()); R.end = { sc, grade, pass, fresh: false, rankUp: rankIdx() > R.rank0, goal }; return go('result'); }
       if (pass) { DB.lv[id] = DB.lv[id] || {}; if (!DB.lv[id][R.level]) { DB.lv[id][R.level] = 1; fresh = true; delete CH[id]; } st.rounds++; st.seen[id] = 1; }
       if (sc === n) st.perfect++;
       if (grade === 5 && R.level === 3) st.hard5++;
@@ -545,6 +601,7 @@
       reset: () => { if (sure) { DB = fresh(); save(); go('home'); } else { sure = true; render(); } },
       check, hint: () => { R.hint = true; render(); },
       fix: () => startFix(),
+      review: () => startReview(),
       sound: () => { try { localStorage.setItem(SOUND_KEY, K.soundOn() ? '0' : '1'); } catch (e) { } $('.head-sound').innerHTML = K.soundButton(); K.unlockSound(); K.sound('ok'); },
       stats: () => { if (V !== 'stats') PREV = [V, VT]; go('stats'); },
       back: () => go(...PREV),
@@ -564,7 +621,7 @@
     }
     function boot() {
       const root = document.getElementById('app');
-      document.title = `${cfg.title} – ${cfg.grade}. évfolyam`;
+      document.title = `${cfg.title} – ${cfg.grade}. évfolyam · ${K.SITE}`;
       document.body.classList.add('acc', 'acc-' + (cfg.accent || 'indigo'));
       root.innerHTML = `<header class="app-head">
           <a class="btn btn-ghost btn-sm" href="${cfg.home || '../../index.html'}">← Főoldal</a>

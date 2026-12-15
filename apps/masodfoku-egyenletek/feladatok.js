@@ -27,7 +27,7 @@ const done=roots=>'Megoldás: '+rootsHtml(roots);
 function g1(d){
  let eq,hint='Rendezd úgy, hogy az <i>x</i><sup>2</sup>-es tag (vagy a négyzet) egyedül maradjon az egyik oldalon, utána vonj gyököt. Két előjel!';
  let sq=null;
- if(d==1){const k=ri(1,12),a=ri(2,5);eq=pick(['x^2-'+k*k+'=0','x^2='+k*k,a+'x^2-'+a*Math.min(k,8)**2+'=0'])}
+ if(d==1){const k=ri(1,12),a=ri(2,5);const m=Math.min(k,8);eq=pick(['x^2-'+k*k+'=0','x^2='+k*k,a+'x^2-'+a*m*m+'=0',k*k+'-x^2=0',a+'x^2='+a*m*m,'0='+a*m*m+'-'+a+'x^2'])}
  else if(d==2){const t=pick(['move','frac','frac','none','move']);
   if(t=='move'){const a=ri(2,6),k=ri(1,8),c=nz(-12,12);eq=terms([[a,'x^2'],[c,'']])+'='+(a*k*k+c)}
   else if(t=='frac'){let p,q;do{p=ri(2,7);q=ri(1,11)}while(gcd(p,q)>1);eq=pick([p*p+'x^2-'+q*q+'=0',p*p+'x^2='+q*q])}
@@ -189,7 +189,9 @@ function g7(d){
  return again(()=>{
   const y1=nz(-8,12),y2=nz(-8,12);if(y1==y2||y1==-y2)return;
   const b=-(y1+y2),c=y1*y2;
-  const T2=(u)=>'('+u+')^2'+(b<0?'-':'+')+(Math.abs(b)==1?'':Math.abs(b))+'('+u+')'+(c<0?'-':'+')+Math.abs(c)+'=0';
+  const T2s=(u)=>'('+u+')^2'+(b<0?'-':'+')+(Math.abs(b)==1?'':Math.abs(b))+'('+u+')'+(c<0?'-':'+')+Math.abs(c)+'=0';
+  const T2m=(u)=>'('+u+')^2='+(-b<0?'-':'')+(Math.abs(b)==1?'':Math.abs(b))+'('+u+')'+(-c<0?'-':'+')+Math.abs(c);      /* átrendezett alak */
+  const T2=Math.random()<.4?T2m:T2s;
   const yeq='<span class="m"><i>y</i><sup>2</sup> '+(b<0?'− ':'+ ')+(Math.abs(b)==1?'':Math.abs(b))+'<i>y</i> '+(c<0?'− ':'+ ')+Math.abs(c)+' = 0</span>';
   const ym='<span class="m"><i>y</i>₁ = '+num(Math.min(y1,y2))+', <i>y</i>₂ = '+num(Math.max(y1,y2))+'</span>';
   const mk=(eq,u,roots,back)=>higher(eq,roots,'Ami kétszer szerepel, azt nevezd el <i>y</i>-nak: <span class="m"><i>y</i> = '+R(parse(u))+'</span>. A végén ne felejts visszahelyettesíteni!',
@@ -246,7 +248,7 @@ function g8(d){
     return rootTask(eq,[],{hint:'Gondold végig: lehet-e egy négyzetgyök értéke negatív?',steps:['A négyzetgyök értéke sosem negatív, a jobb oldal viszont negatív.']})}
    if(t=='shift'){const k=nz(-8,8);return rootTask('sqrt('+u+')'+(k<0?'-':'+')+Math.abs(k)+'='+(c+k),[x0],{hint:hIso,
      steps:['A gyök egyedül: '+M('sqrt('+u+')='+c),'Négyzetre emelve: '+M(u+'='+c*c)]})}
-   return rootTask('sqrt('+u+')='+c,[x0],{hint:'Emeld négyzetre mindkét oldalt, és elsőfokú egyenletet kapsz.',steps:['Négyzetre emelve: '+M(u+'='+c*c)]})}
+   return rootTask(Math.random()<.35?c+'=sqrt('+u+')':'sqrt('+u+')='+c,[x0],{hint:'Emeld négyzetre mindkét oldalt, és elsőfokú egyenletet kapsz.',steps:['Négyzetre emelve: '+M(u+'='+c*c)]})}
   if(d==2){const t=pick(['lin','lin','lin','two']);
    if(t=='two'){const a=ri(2,6),c=ri(1,a-1),x0=nz(-9,9),b=nz(-12,12),dd=a*x0+b-c*x0;
     if(!dd||Math.abs(dd)>40)return;const u=lin(a,b),v=lin(c,dd);

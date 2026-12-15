@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Matek appok – főoldal</title>
+<title>Matekpálya – gyakorlás lépésről lépésre</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/app.css">
-<script src="assets/js/core.js"></script>
-<script src="assets/js/apps.js"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=202612151700">
+<script src="assets/js/core.js?v=202612151700"></script>
+<script src="assets/js/apps.js?v=202612151700"></script>
 </head>
 <body>
 <div class="page">
-  <div class="top-right row"><button class="btn btn-ghost btn-icon" type="button" id="skinBtn" aria-expanded="false" aria-controls="skins" title="Megjelenés" aria-label="Megjelenés"><script>document.write(K.svg('palette'))</script></button><script>document.write(K.themeButton())</script></div>
+  <div class="top-right row"><button class="btn btn-ghost pf-chip" type="button" id="pfBtn" aria-expanded="false" aria-controls="profile" title="Profilod és statisztikád"></button><button class="btn btn-ghost btn-icon" type="button" id="skinBtn" aria-expanded="false" aria-controls="skins" title="Megjelenés" aria-label="Megjelenés"><script>document.write(K.svg('palette'))</script></button><script>document.write(K.themeButton())</script></div>
   <header class="hero">
     <div class="logo"><script>document.write(K.ico("pi"))</script></div>
-    <h1>Matek appok</h1>
+    <h1>Matekpálya</h1>
+    <p class="hello" id="hello"></p>
   </header>
   <section class="card skins" id="skins" hidden></section>
+  <section class="card profile" id="profile" aria-label="Profilod és statisztikád" hidden></section>
   <section class="dash" id="dash" aria-label="Haladásod"></section>
   <nav class="tabs center" id="tabs" aria-label="Évfolyamok"></nav>
   <main id="main"></main>
-  <script>document.write(K.footer())</script>
+  <script>try { document.write(K.footer()); } catch (e) { }</script>
 </div>
 <script>
 (function () {
@@ -33,6 +35,34 @@
   const starsOf = s => Object.values(s.lv || {}).reduce((a, o) => a + Object.keys(o).length, 0);
   const progress = s => s ? `<span class="stars">★</span> ${starsOf(s)}${s.total ? '/' + s.total : ''} csillag · ${s.xp} XP` : '';
   const ring = s => s && s.total ? K.ring(starsOf(s) / s.total, `${starsOf(s)} csillag a ${s.total}-ből`) : '';
+  function profile() {                           /* név, összesített XP, statisztika */
+    const a = K.allStats(), d = K.daily.get(), nm = K.nameHtml(), tot = K.totalXP();
+    const prev = [...K.SKINS].reverse().find(k => k.xp <= tot) || K.SKINS[0], next = K.SKINS.find(k => k.xp > tot);
+    const pct = next ? (tot - prev.xp) / (next.xp - prev.xp) * 100 : 100;
+    document.getElementById('hello').innerHTML = `Szia, <b>${nm}</b>! Mit gyakorolunk ma?`;
+    pfBtn.innerHTML = `<span class="avatar sm" aria-hidden="true">${K.esc(K.name()[0].toUpperCase())}</span><span class="pf-chip-t"><b>${nm}</b><span>${tot} XP</span></span>`;
+    pfBtn.setAttribute('aria-label', `${K.name()} profilja: ${tot} XP. Statisztika megnyitása`);
+    const chip = (v, l) => `<div><dd>${v}</dd><dt>${l}</dt></div>`;
+    document.getElementById('profile').innerHTML = `<div class="pf-head">
+        <span class="avatar" aria-hidden="true">${K.esc(K.name()[0].toUpperCase())}</span>
+        <div class="pf-name">${editing ? `<form id="nameForm" class="name-form"><label for="nameInp" class="muted small">Hogy szólíthatunk?</label>
+            <span class="row"><input id="nameInp" class="inp" maxlength="20" autocomplete="nickname" placeholder="Név vagy becenév" value="${nm}"><button class="btn btn-sm">Mentés</button></span>
+            <span class="muted small">Csak ebben a böngészőben tárolódik, ugyanúgy, mint a haladásod.</span></form>`
+          : `<b class="big">${nm}</b><button type="button" class="btn-link small" data-pf="name">Név módosítása</button>`}</div>
+        <div class="pf-xp"><span class="muted small">Összesen</span><b>${tot} XP</b></div></div>
+      <div class="pf-skin"><div class="pf-skin-t"><span>${next ? `Következő megjelenés: <b>${next.name}</b> · még ${next.xp - tot} XP` : 'Minden megjelenést feloldottál!'}</span></div><i class="pf-bar"><i style="width:${pct.toFixed(1)}%"></i></i></div>
+      <dl class="pf-stats">${chip(`<span class="stars">★</span> ${a.stars}`, 'csillag')}${chip(a.badges, 'jelvény')}${chip(a.ok, 'helyes válasz')}
+        ${chip(a.rounds, 'sikeres kör')}${chip(a.best, 'leghosszabb sorozat')}${chip(d.streak + ' nap', 'napi sorozat')}</dl>`;
+    const f = document.getElementById('nameForm');
+    if (f) { const i = document.getElementById('nameInp'); i.focus();
+      f.addEventListener('submit', e => { e.preventDefault(); K.setName(i.value); editing = false; profile(); }); }
+  }
+  let editing = false;
+  const pfBtn = document.getElementById('pfBtn');
+  document.getElementById('profile').addEventListener('click', e => {
+    const b = e.target.closest('[data-pf]'); if (!b) return;
+    if (b.dataset.pf === 'name') { editing = true; profile(); }
+  });
   function dash() {                              /* folytatás + napi cél */
     let last = null;
     APPS.forEach(a => { const s = load(a.id); if (s && s.last && (!last || s.last.at > last.s.last.at)) last = { a, s }; });
@@ -87,10 +117,14 @@
           <span class="skin-prev prev-${sk.id}"><span class="mini"></span>${open ? '' : `<span class="lock">${K.svg('lock')}</span>`}</span>
           <span class="skin-txt"><b>${on ? K.svg('check') : ''}${sk.name}</b><span>${open ? sk.desc + (sk.dark ? ' · mindig sötét' : '') : `<span class="skin-xp">${sk.xp} XP</span> · még ${sk.xp - tot} XP`}</span></span></button>`; }).join('')}</div>`;
   }
-  const panel = document.getElementById('skins'), btn = document.getElementById('skinBtn');
-  btn.addEventListener('click', () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', !panel.hidden); if (!panel.hidden) skins(); });
+  const panel = document.getElementById('skins'), btn = document.getElementById('skinBtn'), pf = document.getElementById('profile');
+  const toggle = (open, el, b, close, cb) => { el.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { close(); cb(); } };
+  const closeSkins = () => { panel.hidden = true; btn.setAttribute('aria-expanded', false); };
+  const closePf = () => { pf.hidden = true; pfBtn.setAttribute('aria-expanded', false); editing = false; };
+  btn.addEventListener('click', () => toggle(panel.hidden, panel, btn, closePf, skins));
+  pfBtn.addEventListener('click', () => toggle(pf.hidden, pf, pfBtn, closeSkins, profile));
   panel.addEventListener('click', e => { const b = e.target.closest('[data-skin]'); if (!b || b.disabled) return; K.setSkin(b.dataset.skin); skins(); });
-  dash(); render(); K.fitIcons();
+  [render, profile, dash, () => K.fitIcons()].forEach(f => { try { f(); } catch (e) { console.error(e); } });   // egy hiba ne vigye el a többit
 })();
 </script>
 </body>

@@ -6,5 +6,6 @@
 - Egy tananyagrész csak egy appban szerepeljen (ne legyen átfedés az évfolyamok között).
 - Közös viselkedés vagy megjelenés módosítása: `assets/js/core.js`, `assets/css/app.css`. Az egyes appokban ne térj el ettől.
 - Új app után vedd fel az appot az `assets/js/apps.js` listába.
+- Közzététel előtt futtasd: `sh tools/verzio.sh` (gyorsítótár-frissítés a ?v= verziószámmal).
 - Ellenőrzés: minden app konzoljában fusson le a `K.selfTest()`, és üres listát adjon.
 - Nyelv: magyar, a diákoknak szóló, közvetlen hangnem. Tartalom: NAT 2020, középszint.

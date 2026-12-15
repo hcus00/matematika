@@ -25,7 +25,7 @@ const gH=m0=>{const nm=isN(m0,.5),t=tier(nm?[[0,1],[2,0,1],[3,2]]:[[0,1],[2,3],[
  if(t==3){const k=R(2,4),e=R(2,3);return mk(`(${k}x)<sup>${e}</sup> =`,`${k**e}x<sup>${e}</sup>`,[`${k*e}x<sup>${e}</sup>`,`${k}x<sup>${e}</sup>`,`${k**e}x`,`${k**e}x<sup>${2*e}</sup>`],'Szorzat hatványozásánál mindkét tényezőt hatványozzuk – a számot is!')}
  const k=R(2,4),e=R(2,4);return mk(`(${fr('x',k)})<sup>${e}</sup> =`,fr(P('x',e),k**e),[fr(P('x',e),k*e),fr(P('x',e),k),fr('x',k**e)],'Tört hatványozásánál a számlálót és a nevezőt is hatványozzuk.')};
 
-const gN=m0=>{const nm=isN(m0,.5),t=nm?tier([[4],[3,4],[5,3]]):tier([[8],[7],[7,8]]),a=R(2,7),x2=pw('x',2);
+const gN=m0=>{const nm=isN(m0,.5);if(!nm)return gNb();const t=tier([[4,9],[3,4,9],[5,3,10]]),a=R(2,7),x2=pw('x',2);
  if(t==0)return mk(`(x+${a})<sup>2</sup> =`,`${x2}+${2*a}x+${a*a}`,[`${x2}+${a*a}`,`${x2}+${2*a}x−${a*a}`,`${x2}+${a}x+${a*a}`,`${x2}+${2*a}x+${a}`],'(a+b)² = a² + 2ab + b² – a középső tagot ne felejtsd el!');
  if(t==1)return mk(`(x−${a})<sup>2</sup> =`,`${x2}−${2*a}x+${a*a}`,[`${x2}−${a*a}`,`${x2}+${2*a}x+${a*a}`,`${x2}−${2*a}x−${a*a}`,`${x2}−${a}x+${a*a}`],'(a−b)² = a² − 2ab + b²; az utolsó tag mindig pozitív.');
  if(t==2)return mk(`(x+${a})(x−${a}) =`,`${x2}−${a*a}`,[`${x2}+${a*a}`,`${x2}−${2*a}x+${a*a}`,`${x2}−${2*a}`,`${x2}+${2*a}x−${a*a}`],'(a+b)(a−b) = a² − b²; a középső tagok kiesnek.');
@@ -33,7 +33,9 @@ const gN=m0=>{const nm=isN(m0,.5),t=nm?tier([[4],[3,4],[5,3]]):tier([[8],[7],[7,
  if(t==7)return mk(`(${sq('x')}+${sq('y')})<sup>2</sup> =${cd('x, y ≥ 0')}`,`x+y+2${sq('xy')}`,['x+y',`x+y+${sq('xy')}`,`x+y+2${sq('x+y')}`,`x+y−2${sq('xy')}`],`(${sq('x')})² = x, (${sq('y')})² = y, a kétszeres szorzat 2${sq('x')}${sq('y')} = 2${sq('xy')}.`);
  if(t==8)return mk(`(${sq('x')}+${sq('y')})(${sq('x')}−${sq('y')}) =${cd('x, y ≥ 0')}`,'x−y',['x+y','xy','y−x',sq('x−y')],'(a+b)(a−b) = a² − b², itt a = √x, b = √y.');
  if(t==3){const m=pick(SF),n=R(1,3),p=pick([1,-1]),sg=p>0?'+':'−',op=p>0?'−':'+',S=m+n*n;return mk(`(${sq(m)} ${sg} ${n})<sup>2</sup> =`,`${S}${sg}${2*n}${sq(m)}`,[`${S}`,`${S}${op}${2*n}${sq(m)}`,`${S}${sg}${n}${sq(m)}`,`${S+n}${sg}${2*n}${sq(m)}`],`(${sq(m)})² = ${m}, a kétszeres szorzat: 2·${sq(m)}·${n} = ${2*n}${sq(m)}.`)}
+ if(t==9){const m=pick(SF),k=R(1,3),n=R(1,6),K2=k*k*m;return mk(`(${term(k,m)}+${n})(${term(k,m)}−${n}) =`,K2-n*n,[K2+n*n,K2-n,`${K2-n*n}${sq(m)}`,k*m-n*n],`(A+B)(A−B) = A² − B²: (${term(k,m)})² = ${k*k}·${m} = ${K2}, és ${n}² = ${n*n}, így ${K2} − ${n*n} = ${K2-n*n}.`)}
  const [p,q]=sh(SF).slice(0,2).sort((x,y)=>y-x);
+ if(t==10)return mk(`(${sq(p)}−${sq(q)})<sup>2</sup> =`,`${p+q}−2${sq(p*q)}`,[`${p-q}`,`${p+q}+2${sq(p*q)}`,`${p+q}−${sq(p*q)}`,`${p-q}−2${sq(p*q)}`],`${p} + ${q} − 2·${sq(p)}·${sq(q)} = ${p+q} − 2${sq(p*q)}`);
  if(t==4)return mk(`(${sq(p)}+${sq(q)})(${sq(p)}−${sq(q)}) =`,p-q,[p+q,p*q,'−'+(p-q),sq(p-q)],'Összeg és különbség szorzata: a² − b², így a gyökök eltűnnek.');
  return mk(`(${sq(p)}+${sq(q)})<sup>2</sup> =`,`${p+q}+2${sq(p*q)}`,[`${p+q}`,`${p+q}+${sq(p*q)}`,`${p+q}+2${sq(p+q)}`,`${p+q}−2${sq(p*q)}`],`${p} + ${q} + 2·${sq(p)}·${sq(q)} = ${p+q} + 2${sq(p*q)}`)};
 
@@ -74,35 +76,70 @@ const gGn=()=>{
  const [p,q]=sh(SF).slice(0,2).sort((x,y)=>y-x),d=p-q,t=R(1,3),k=d*t,mi=Math.random()<.5,sg=mi?'+':'−',op=mi?'−':'+';
  return mk(`${fr(k,sq(p)+(mi?'−':'+')+sq(q))} =`,term(t,p)+sg+term(t,q),[term(t,p)+op+term(t,q),term(k,p)+sg+term(k,q),term(t+1,p)+sg+term(t,q),term(t,p)+sg+term(t+1,q)],`Bővíts a konjugálttal (${sq(p)}${sg}${sq(q)}): az új nevező ${p} − ${q} = ${d}, utána egyszerűsíts.`)};
 
-/* ---- betűs feladatok (a változók nemnegatívak, a nevezők nem nullák) ---- */
-const gFb=()=>{const t=tier([[0,2],[1,3],[4,1,3]]);
- if(t==0)return mk(`Ha x ≥ 0, akkor ${sq(pw('x',2))} =`,'x',['−x','±x',pw('x',2),'nem értelmezhető'],'Nemnegatív x esetén x² gyöke x.');
- if(t==1)return mk(`Ha x < 0, akkor ${sq(pw('x',2))} =`,'−x',['x','±x',pw('x',2),'nem értelmezhető'],'A gyök nemnegatív, x viszont negatív, ezért az eredmény a nemnegatív −x (azaz |x|).');
- if(t==2)return mk(`Ha x ≥ 0, akkor (${sq('x')})<sup>2</sup> =`,'x',[sq('x'),'2x',pw('x',2),'−x'],'(√a)² = a, ha a ≥ 0.');
- if(t==3){const k=R(2,9);return mk(`Mely x értékekre értelmezett a ${sq('x−'+k)} kifejezés a valós számok körében?`,`x ≥ ${k}`,[`x > ${k}`,`x ≤ ${k}`,`x ≥ −${k}`,`x < ${k}`],`A gyökjel alatt nemnegatív szám állhat: x − ${k} ≥ 0, vagyis x ≥ ${k}.`)}
- return mk(`Ha x, y > 0, akkor ${sq(fr(pw('x',2),pw('y',2)))} =`,fr('x','y'),[fr(pw('x',2),pw('y',2)),fr('x',pw('y',2)),fr(pw('x',2),'y'),fr('y','x')],'Törtből a számlálóból és a nevezőből is gyököt vonunk: √(x²) = x, √(y²) = y.')};
-const gAb=()=>{const t=tier([[1],[0,2],[3,0]]);
- if(t==0){const n=pick([2,3,5]),m=R(2,4);return mk(`${sq(n+'x')} · ${sq(n*m*m+'x')} =${cd('x ≥ 0')}`,`${n*m}x`,[`${n*m}${sq('x')}`,`${n*m*m}x`,sq(`${n*m}x`),`${n*n*m}x`],`√(${n}x·${n*m*m}x) = √(${n*n*m*m}x²) = ${n*m}x.`)}
- if(t==1)return mk(`${sq('x')} · ${sq('y')} =${cd('x, y ≥ 0')}`,sq('xy'),[sq('x+y'),'xy',`${sq('x')}+${sq('y')}`,sq('x−y')],'√a·√b = √(a·b), ha a, b ≥ 0.');
- if(t==2){const q=pick([2,3,5,6,7]),m=pick([2,3,5,6,7,4,9]);return mk(`${fr(sq(q*m+'x'),sq(q+'x'))} =${cd('x > 0')}`,rt(m),[String(m),rt(m+1),sq(m+'x'),rt(q*m)],`√a/√b = √(a/b): az x-szel és a ${q}-val egyszerűsíthetünk, marad ${sq(m)}.`)}
- return mk(`Melyik egyenlőség HAMIS?${cd('x, y > 0')}`,`${sq('x+y')} = ${sq('x')}+${sq('y')}`,[`${sq('xy')} = ${sq('x')}·${sq('y')}`,`${sq(fr('x','y'))} = ${fr(sq('x'),sq('y'))}`,`(${sq('x')})<sup>2</sup> = x`],'Összegből nem lehet tagonként gyököt vonni: √(x+y) ≠ √x + √y.')};
-const gKb=()=>{const t=tier([[0],[1,2],[3,1]]);
- if(t==0)return mk(`${sq(pw('x',2)+'y')} =${cd('x, y ≥ 0')}`,`x${sq('y')}`,[`${pw('x',2)}${sq('y')}`,sq('xy'),`2x${sq('y')}`,`x${sq('2y')}`],'x²y = x²·y, és az x² gyöke, x kerül a gyökjel elé.');
- if(t==1){const n=pick(SF),k=R(2,7);return mk(`${sq(`${k*k*n}${pw('x',2)}`)} =${cd('x ≥ 0')}`,`${k}x${sq(n)}`,[`${k}${pw('x',2)}${sq(n)}`,`${k*k}x${sq(n)}`,`${k+1}x${sq(n)}`,`${k}x${sq(n*k)}`],`${k*k*n}x² = ${k*k}·x²·${n}, ezért a gyök ${k}x${sq(n)}.`)}
- if(t==2)return mk(`${sq(pw('x',3))} =${cd('x ≥ 0')}`,`x${sq('x')}`,[pw('x',2),`${pw('x',2)}${sq('x')}`,sq('x'),`2x${sq('x')}`],'x³ = x²·x, ezért √(x³) = x√x.');
- const k1=R(2,4),k2=k1+R(1,2);return mk(`${sq(`${k1*k1}x`)}+${sq(`${k2*k2}x`)} =${cd('x ≥ 0')}`,`${k1+k2}${sq('x')}`,[`${k1*k2}${sq('x')}`,sq(`${k1*k1+k2*k2}x`),`${k1+k2}x`,`${k1+k2+1}${sq('x')}`],`Egyszerűsítés után ${k1}${sq('x')} + ${k2}${sq('x')}: a hasonló gyökök együtthatói összeadódnak.`)};
-const gBb=()=>{const t=tier([[0],[1],[2,1]]);
- if(t==0)return mk(`x${sq('y')} =${cd('x, y ≥ 0')}`,sq(pw('x',2)+'y'),[sq('xy'),sq('x+y'),sq('x'+pw('y',2)),sq('2xy')],'A gyökjel elé írt x négyzetre emelve kerül a gyökjel alá: x√y = √(x²y).');
- if(t==1){const k=R(2,6),n=pick(SF);return mk(`${k}x${sq(n)} =${cd('x ≥ 0')}`,sq(`${k*k*n}${pw('x',2)}`),[sq(`${k*n}x`),sq(`${k*k*n}x`),sq(`${k*n}${pw('x',2)}`),sq(`${k*k+n}${pw('x',2)}`)],`A ${k}x négyzetre emelve ${k*k}x², ezért ${k}x${sq(n)} = ${sq(`${k*k*n}x<sup>2</sup>`)}.`)}
- return mk(`x${sq('x')} =${cd('x ≥ 0')}`,sq(pw('x',3)),[sq(pw('x',2)),sq('2x'),sq(pw('x',4)),sq('x')],'x√x = √(x²·x) = √(x³).')};
-const gEb=()=>{const t=tier([[1],[0],[2]]);
- if(t==0)return mk(`${fr('x',sq('y'))} =${cd('y > 0')}`,fr(`x${sq('y')}`,'y'),[`x${sq('y')}`,fr(sq('y'),'x'),fr(`x${sq('y')}`,pw('y',2)),fr(`y${sq('x')}`,'x')],`Bővíts ${sq('y')}-nal: ${fr('x',sq('y'))}·${fr(sq('y'),sq('y'))} = ${fr(`x${sq('y')}`,'y')}.`);
- if(t==1){const k=R(2,9);return mk(`${fr(k,sq('x'))} =${cd('x > 0')}`,fr(`${k}${sq('x')}`,'x'),[`${k}${sq('x')}`,fr(sq('x'),k),fr(`${k}${sq('x')}`,pw('x',2)),fr(`${k}${sq('x')}`,`${k}x`)],`Bővíts ${sq('x')}-szel: a nevező ${sq('x')}·${sq('x')} = x lesz.`)}
- return mk(`${fr(sq('x'),sq('y'))} =${cd('x ≥ 0, y > 0')}`,fr(sq('xy'),'y'),[fr(sq('x'),'y'),fr(sq('xy'),pw('y',2)),fr(`y${sq('x')}`,'x'),fr(sq('xy'),'x')],`Bővíts ${sq('y')}-nal: a számláló ${sq('x')}·${sq('y')} = ${sq('xy')}, a nevező y.`)};
-const gGb=()=>{const k=LVL==1?1:R(1,3),mi=Math.random()<.5,sg=mi?'+':'−',op=mi?'−':'+';
- if(LVL<3){const n=R(1,3),N=n*n;
-  return mk(`${fr(k,sq('x')+(mi?'−':'+')+n)} =${cd('x ≥ 0, a nevező ≠ 0')}`,fr(nk(k,sq('x')+sg+n),`x−${N}`),[fr(nk(k,sq('x')+op+n),`x−${N}`),fr(nk(k,sq('x')+sg+n),`x+${N}`),fr(nk(k,sq('x')+sg+n),`x−${n}`),fr(nk(k,sq('x')+sg+n),`${N}−x`)],`Bővíts a konjugálttal (${sq('x')}${sg}${n}): az új nevező (${sq('x')})² − ${n}² = x − ${N}.`)}
- return mk(`${fr(k,sq('x')+(mi?'−':'+')+sq('y'))} =${cd('x, y ≥ 0, a nevező ≠ 0')}`,fr(nk(k,sq('x')+sg+sq('y')),'x−y'),[fr(nk(k,sq('x')+op+sq('y')),'x−y'),fr(nk(k,sq('x')+sg+sq('y')),'x+y'),fr(nk(k,sq('x')+sg+sq('y')),sq('x−y')),fr(nk(k,sq('x')+sg+sq('y')),'y−x')],`Bővíts a konjugálttal (${sq('x')}${sg}${sq('y')}): az új nevező x − y.`)};
+/* ---- betűs feladatok (a változók nemnegatívak, a nevezők nem nullák) ----
+   A betűk és az együtthatók véletlenszerűek, minden szinten több feladattípus van. */
+const V1=()=>pick(['x','a','b','y','t','m']),V2=()=>pick([['x','y'],['a','b'],['m','n'],['p','q'],['a','c'],['u','v']]);
+const co=(c,s)=>(c==1?'':c)+s;                 /* együttható betű elé: 1·a → a */
+const gNb=()=>{const t=tier([[0,1],[2,3,1],[4,5,3,2]]),u=V1(),[a,b]=V2(),mi=Math.random()<.5,sg=mi?'−':'+',op=mi?'+':'−',S=sq;
+ if(t==0){const k=R(1,9),K2=k*k,f1=`(${S(u)}+${k})`,f2=`(${S(u)}−${k})`;return mk(`${mi?f2+f1:f1+f2} =${cd(u+' ≥ 0')}`,`${u}−${K2}`,[`${u}+${K2}`,`${u}−${k}`,`${u}−${2*k}${S(u)}+${K2}`,`${K2}−${u}`],`(A+B)(A−B) = A² − B², itt A = ${S(u)}, B = ${k}: (${S(u)})² − ${k}² = ${u} − ${K2}.`)}
+ if(t==1)return mk(`(${S(a)}+${S(b)})(${S(a)}−${S(b)}) =${cd(a+', '+b+' ≥ 0')}`,`${a}−${b}`,[`${a}+${b}`,a+b,`${b}−${a}`,S(`${a}−${b}`)],`(A+B)(A−B) = A² − B², itt A = ${S(a)}, B = ${S(b)}.`);
+ if(t==2){const k=R(1,6);return mk(`(${S(u)} ${sg} ${k})<sup>2</sup> =${cd(u+' ≥ 0')}`,`${u}${sg}${co(2*k,S(u))}+${k*k}`,[`${u}+${k*k}`,`${u}${op}${co(2*k,S(u))}+${k*k}`,`${u}${sg}${co(k,S(u))}+${k*k}`,`${u}${sg}${co(2*k,S(u))}${sg}${k*k}`],`(A ${sg} B)² = A² ${sg} 2AB + B²: (${S(u)})² = ${u}, a kétszeres szorzat 2·${k}·${S(u)} = ${co(2*k,S(u))}.`)}
+ if(t==3)return mk(`(${S(a)} ${sg} ${S(b)})<sup>2</sup> =${cd(a+', '+b+' ≥ 0')}`,`${a}+${b}${sg}2${S(a+b)}`,[`${a}+${b}`,`${a}+${b}${sg}${S(a+b)}`,`${a}+${b}${op}2${S(a+b)}`,`${a}${sg}${b}`],`(${S(a)})² = ${a}, (${S(b)})² = ${b}, a kétszeres szorzat 2${S(a)}${S(b)} = 2${S(a+b)}.`);
+ if(t==4){const m=R(2,4),k=R(1,7);return mk(`(${m}${S(u)}+${k})(${m}${S(u)}−${k}) =${cd(u+' ≥ 0')}`,`${m*m}${u}−${k*k}`,[`${m}${u}−${k*k}`,`${m*m}${u}+${k*k}`,`${m*m}${u}−${k}`,`${2*m}${u}−${k*k}`],`(${m}${S(u)})² = ${m*m}${u} – a számot is négyzetre kell emelni! Így ${m*m}${u} − ${k*k}.`)}
+ const m=R(2,3),k=R(1,5);return mk(`(${m}${S(u)} ${sg} ${k})<sup>2</sup> =${cd(u+' ≥ 0')}`,`${m*m}${u}${sg}${2*m*k}${S(u)}+${k*k}`,[`${m*m}${u}+${k*k}`,`${m}${u}${sg}${2*m*k}${S(u)}+${k*k}`,`${m*m}${u}${sg}${m*k}${S(u)}+${k*k}`,`${m*m}${u}${op}${2*m*k}${S(u)}+${k*k}`],`(${m}${S(u)})² = ${m*m}${u}, a kétszeres szorzat 2·${m}${S(u)}·${k} = ${2*m*k}${S(u)}.`)};
+
+const gFb=()=>{const t=tier([[0,2],[1,3,2],[4,1,3,0]]),u=V1(),[a,b]=V2(),k=R(2,9),P=pw;
+ if(t==0){if(Math.random()<.5)return mk(`Ha ${u} ≥ 0, akkor ${sq(P(u,2))} =`,u,['−'+u,'±'+u,P(u,2),'nem értelmezhető'],`Nemnegatív ${u} esetén ${u}² gyöke ${u}.`);
+  return mk(`Ha ${u} ≥ 0, akkor ${sq(k*k+P(u,2))} =`,`${k}${u}`,[`${k*k}${u}`,`−${k}${u}`,`${k}${P(u,2)}`,`${k}${sq(u)}`],`${k*k}${u}² = (${k}${u})², és ${k}${u} ≥ 0, ezért a gyök ${k}${u}.`)}
+ if(t==1){if(Math.random()<.5)return mk(`Ha ${u} < 0, akkor ${sq(P(u,2))} =`,'−'+u,[u,'±'+u,P(u,2),'nem értelmezhető'],`A gyök nemnegatív, ${u} viszont negatív, ezért az eredmény a nemnegatív −${u} (azaz |${u}|).`);
+  return mk(`Ha ${u} < 0, akkor ${sq(k*k+P(u,2))} =`,`−${k}${u}`,[`${k}${u}`,`±${k}${u}`,`${k*k}${u}`,'nem értelmezhető'],`${sq(k*k+P(u,2))} = |${k}${u}|, és mivel ${u} < 0, ez −${k}${u} (ami pozitív szám!).`)}
+ if(t==2){if(Math.random()<.5)return mk(`Ha ${u} ≥ 0, akkor (${sq(u)})<sup>2</sup> =`,u,[sq(u),'2'+u,P(u,2),'−'+u],'(√A)² = A, ha A ≥ 0.');
+  return mk(`Ha ${u} ≥ 0, akkor (${k}${sq(u)})<sup>2</sup> =`,`${k*k}${u}`,[`${k}${u}`,`${k*k}${P(u,2)}`,`${2*k}${u}`,`${k*k}${sq(u)}`],`(${k}${sq(u)})² = ${k}²·(${sq(u)})² = ${k*k}${u}.`)}
+ if(t==3){const f=R(0,2);
+  if(f==0)return mk(`Mely ${u} értékekre értelmezett a ${sq(u+'−'+k)} kifejezés a valós számok körében?`,`${u} ≥ ${k}`,[`${u} > ${k}`,`${u} ≤ ${k}`,`${u} ≥ −${k}`,`${u} < ${k}`],`A gyökjel alatt nemnegatív szám állhat: ${u} − ${k} ≥ 0, vagyis ${u} ≥ ${k}.`);
+  if(f==1)return mk(`Mely ${u} értékekre értelmezett a ${sq(k+'−'+u)} kifejezés a valós számok körében?`,`${u} ≤ ${k}`,[`${u} ≥ ${k}`,`${u} < ${k}`,`${u} ≥ −${k}`,`${u} ≤ −${k}`],`${k} − ${u} ≥ 0, vagyis ${u} ≤ ${k}.`);
+  const m=R(2,5);return mk(`Mely ${u} értékekre értelmezett a ${sq(m+u+'+'+m*k)} kifejezés a valós számok körében?`,`${u} ≥ −${k}`,[`${u} ≥ ${k}`,`${u} ≥ −${m*k}`,`${u} > −${k}`,`${u} ≤ −${k}`],`${m}${u} + ${m*k} ≥ 0 → ${m}${u} ≥ −${m*k} → ${u} ≥ −${k}.`)}
+ if(Math.random()<.5)return mk(`Ha ${a}, ${b} > 0, akkor ${sq(fr(P(a,2),P(b,2)))} =`,fr(a,b),[fr(P(a,2),P(b,2)),fr(a,P(b,2)),fr(P(a,2),b),fr(b,a)],`Törtből a számlálóból és a nevezőből is gyököt vonunk: √(${a}²) = ${a}, √(${b}²) = ${b}.`);
+ return mk(`Ha ${u} ≥ 0, akkor ${sq(P(u,4))} =`,P(u,2),[u,P(u,4),P(u,8),`2${u}`],`${u}⁴ = (${u}²)², és ${u}² ≥ 0, ezért √(${u}⁴) = ${u}².`)};
+
+const gAb=()=>{const t=tier([[1,4],[0,2,4],[3,0,2]]),u=V1(),[a,b]=V2();
+ if(t==0){const n=pick([2,3,5]),m=R(2,4);return mk(`${sq(n+u)} · ${sq(n*m*m+u)} =${cd(u+' ≥ 0')}`,`${n*m}${u}`,[`${n*m}${sq(u)}`,`${n*m*m}${u}`,sq(n*m+u),`${n*n*m}${u}`],`√(${n}${u}·${n*m*m}${u}) = √(${n*n*m*m}${u}²) = ${n*m}${u}.`)}
+ if(t==1)return mk(`${sq(a)} · ${sq(b)} =${cd(a+', '+b+' ≥ 0')}`,sq(a+b),[sq(a+'+'+b),a+b,`${sq(a)}+${sq(b)}`,sq(a+'−'+b)],'√A·√B = √(A·B), ha A, B ≥ 0.');
+ if(t==4){const k=pick([2,3,5,6,7]),m=pick([2,3,5,7].filter(x=>x!=k));return mk(`${sq(k+a)} · ${sq(m+b)} =${cd(a+', '+b+' ≥ 0')}`,sq(k*m+a+b),[sq((k+m)+a+b),`${k*m}${sq(a+b)}`,sq(k*m+a+'+'+b),`${sq(k*m)}${a+b}`],`√(${k}${a}·${m}${b}) = √(${k*m}${a}${b}).`)}
+ if(t==2){const q=pick([2,3,5,6,7]),m=pick([2,3,5,6,7,4,9]);
+  if(Math.random()<.6)return mk(`${fr(sq(q*m+u),sq(q+u))} =${cd(u+' > 0')}`,rt(m),[String(m),rt(m+1),sq(m+u),rt(q*m)],`√A/√B = √(A/B): ${u}-val és ${q}-val egyszerűsítünk, marad ${sq(m)}.`);
+  return mk(`${fr(sq(pw(u,3)),sq(u))} =${cd(u+' > 0')}`,u,[sq(u),pw(u,2),pw(u,3),`${u}${sq(u)}`],`${fr(sq(pw(u,3)),sq(u))} = √(${u}³ : ${u}) = √(${u}²) = ${u}.`)}
+ const f=R(0,1);
+ if(f==0)return mk(`Melyik egyenlőség HAMIS?${cd(a+', '+b+' > 0')}`,`${sq(a+'+'+b)} = ${sq(a)}+${sq(b)}`,[`${sq(a+b)} = ${sq(a)}·${sq(b)}`,`${sq(fr(a,b))} = ${fr(sq(a),sq(b))}`,`(${sq(a)})<sup>2</sup> = ${a}`],`Összegből nem lehet tagonként gyököt vonni: √(${a}+${b}) ≠ √${a} + √${b}.`);
+ return mk(`Melyik egyenlőség HAMIS?${cd(a+', '+b+' > 0')}`,`${sq(pw(a,2)+'+'+pw(b,2))} = ${a}+${b}`,[`${sq(pw(a,2)+pw(b,2))} = ${a}${b}`,`${sq(fr(pw(a,2),pw(b,2)))} = ${fr(a,b)}`,`${sq(a)}·${sq(a)} = ${a}`],`√(${a}²+${b}²) ≠ ${a}+${b}: összegből nem lehet tagonként gyököt vonni. Pl. √(3²+4²) = 5, de 3+4 = 7.`)};
+
+const gKb=()=>{const t=tier([[0,4],[1,2,4],[3,1,2]]),u=V1(),[a,b]=V2();
+ if(t==0)return mk(`${sq(pw(a,2)+b)} =${cd(a+', '+b+' ≥ 0')}`,`${a}${sq(b)}`,[`${pw(a,2)}${sq(b)}`,sq(a+b),`2${a}${sq(b)}`,`${a}${sq('2'+b)}`],`${a}²${b} = ${a}²·${b}, és ${a}² gyöke, ${a} kerül a gyökjel elé.`);
+ if(t==4){const k=R(2,9);return mk(`${sq(k*k+u)} =${cd(u+' ≥ 0')}`,`${k}${sq(u)}`,[`${k*k}${sq(u)}`,`${k}${u}`,sq(k+u),`${k-1}${sq(u)}`],`${k*k}${u} = ${k}²·${u}, ezért a gyök ${k}${sq(u)}.`)}
+ if(t==1){const n=pick(SF),k=R(2,7);return mk(`${sq(`${k*k*n}${pw(u,2)}`)} =${cd(u+' ≥ 0')}`,`${k}${u}${sq(n)}`,[`${k}${pw(u,2)}${sq(n)}`,`${k*k}${u}${sq(n)}`,`${k+1}${u}${sq(n)}`,`${k}${u}${sq(n*k)}`],`${k*k*n}${u}² = ${k*k}·${u}²·${n}, ezért a gyök ${k}${u}${sq(n)}.`)}
+ if(t==2){const e=pick([3,5]),h=(e-1)/2,k=pick([1,1,2,3]);const L=co(k,'')+(h==1?u:pw(u,h));
+  return mk(`${sq((k>1?k*k:'')+pw(u,e))} =${cd(u+' ≥ 0')}`,`${L}${sq(u)}`,[co(k,'')+pw(u,e-1),`${co(k,'')}${pw(u,e-1)}${sq(u)}`,sq(co(k,u)),`${co(k*k,'')}${h==1?u:pw(u,h)}${sq(u)}`],`${u}<sup>${e}</sup> = ${u}<sup>${e-1}</sup>·${u}, és ${u}<sup>${e-1}</sup> gyöke ${h==1?u:pw(u,h)}.`)}
+ const k1=R(2,5),k2=R(2,6),mi=k2>k1&&Math.random()<.4,sg=mi?'−':'+',r=mi?k1-k2:k1+k2,rs=r==1?'':r==-1?'−':r<0?'−'+(-r):r;
+ return mk(`${sq(`${k1*k1}${u}`)}${sg}${sq(`${k2*k2}${u}`)} =${cd(u+' ≥ 0')}`,`${rs}${sq(u)}`,[`${k1*k2}${sq(u)}`,sq(`${mi?k1*k1-k2*k2:k1*k1+k2*k2}${u}`),`${rs}${u}`,`${mi?k1+k2:k1+k2+1}${sq(u)}`],`Egyszerűsítés után ${k1}${sq(u)} ${sg} ${k2}${sq(u)}: a hasonló gyökök együtthatóival számolunk.`)};
+
+const gBb=()=>{const t=tier([[0,3],[1,3],[2,1,0]]),u=V1(),[a,b]=V2();
+ if(t==0)return mk(`${a}${sq(b)} =${cd(a+', '+b+' ≥ 0')}`,sq(pw(a,2)+b),[sq(a+b),sq(a+'+'+b),sq(a+pw(b,2)),sq('2'+a+b)],`A gyökjel elé írt ${a} négyzetre emelve kerül a gyökjel alá: ${a}${sq(b)} = ${sq(pw(a,2)+b)}.`);
+ if(t==3){const k=R(2,9);return mk(`${k}${sq(u)} =${cd(u+' ≥ 0')}`,sq(k*k+u),[sq(k+u),sq(2*k+u),sq(k*k+pw(u,2)),`${sq(k*k)}${u}`],`${k} = ${sq(k*k)}, ezért ${k}${sq(u)} = ${sq(k*k+u)}.`)}
+ if(t==1){const k=R(2,6),n=pick(SF);return mk(`${k}${u}${sq(n)} =${cd(u+' ≥ 0')}`,sq(`${k*k*n}${pw(u,2)}`),[sq(`${k*n}${u}`),sq(`${k*k*n}${u}`),sq(`${k*n}${pw(u,2)}`),sq(`${k*k+n}${pw(u,2)}`)],`A ${k}${u} négyzetre emelve ${k*k}${u}², ezért ${k}${u}${sq(n)} = ${sq(`${k*k*n}${pw(u,2)}`)}.`)}
+ if(Math.random()<.5)return mk(`${u}${sq(u)} =${cd(u+' ≥ 0')}`,sq(pw(u,3)),[sq(pw(u,2)),sq('2'+u),sq(pw(u,4)),sq(u)],`${u}${sq(u)} = √(${u}²·${u}) = √(${u}³).`);
+ return mk(`${pw(u,2)}${sq(u)} =${cd(u+' ≥ 0')}`,sq(pw(u,5)),[sq(pw(u,3)),sq(pw(u,4)),sq(pw(u,6)),`${u}${sq(pw(u,3))}`],`${u}² = √(${u}⁴), ezért ${u}²${sq(u)} = √(${u}⁴·${u}) = √(${u}⁵).`)};
+
+const gEb=()=>{const t=tier([[1,3],[0,1,3],[2,4,0]]),u=V1(),[a,b]=V2();
+ if(t==0)return mk(`${fr(a,sq(b))} =${cd(b+' > 0')}`,fr(`${a}${sq(b)}`,b),[`${a}${sq(b)}`,fr(sq(b),a),fr(`${a}${sq(b)}`,pw(b,2)),fr(`${b}${sq(a)}`,a)],`Bővíts ${sq(b)}-vel: ${fr(a,sq(b))}·${fr(sq(b),sq(b))} = ${fr(`${a}${sq(b)}`,b)}.`);
+ if(t==1){const k=R(2,9);return mk(`${fr(k,sq(u))} =${cd(u+' > 0')}`,fr(`${k}${sq(u)}`,u),[`${k}${sq(u)}`,fr(sq(u),k),fr(`${k}${sq(u)}`,pw(u,2)),fr(`${k}${sq(u)}`,`${k}${u}`)],`Bővíts ${sq(u)}-val: a nevező ${sq(u)}·${sq(u)} = ${u} lesz.`)}
+ if(t==3)return mk(`${fr(u,sq(u))} =${cd(u+' > 0')}`,sq(u),[u,fr(sq(u),u),'1',pw(u,2)],`Bővíts ${sq(u)}-val: ${fr(`${u}${sq(u)}`,u)}, és ${u}-val egyszerűsítve ${sq(u)} marad.`);
+ if(t==4){const k=R(1,5)*2,m=2;return mk(`${fr(k,`${m}${sq(u)}`)} =${cd(u+' > 0')}`,fr(`${co(k/m,sq(u))}`,u),[fr(`${k}${sq(u)}`,`${m}${u}`),fr(co(k/m,sq(u)),pw(u,2)),co(k/m,sq(u)),fr(co(k,sq(u)),u)],`Bővíts ${sq(u)}-val: ${fr(`${k}${sq(u)}`,`${m}${u}`)}, majd egyszerűsíts ${m}-vel.`)}
+ return mk(`${fr(sq(a),sq(b))} =${cd(a+' ≥ 0, '+b+' > 0')}`,fr(sq(a+b),b),[fr(sq(a),b),fr(sq(a+b),pw(b,2)),fr(`${b}${sq(a)}`,a),fr(sq(a+b),a)],`Bővíts ${sq(b)}-vel: a számláló ${sq(a)}·${sq(b)} = ${sq(a+b)}, a nevező ${b}.`)};
+
+const gGb=()=>{const k=LVL==1?1:R(1,3),mi=Math.random()<.5,sg=mi?'+':'−',op=mi?'−':'+',u=V1(),[a,b]=V2();
+ if(LVL<3){const n=R(1,4),N=n*n;
+  return mk(`${fr(k,sq(u)+(mi?'−':'+')+n)} =${cd(u+' ≥ 0, a nevező ≠ 0')}`,fr(nk(k,sq(u)+sg+n),`${u}−${N}`),[fr(nk(k,sq(u)+op+n),`${u}−${N}`),fr(nk(k,sq(u)+sg+n),`${u}+${N}`),fr(nk(k,sq(u)+sg+n),`${u}−${n}`),fr(nk(k,sq(u)+sg+n),`${N}−${u}`)],`Bővíts a konjugálttal (${sq(u)}${sg}${n}): az új nevező (${sq(u)})² − ${n}² = ${u} − ${N}.`)}
+ return mk(`${fr(k,sq(a)+(mi?'−':'+')+sq(b))} =${cd(a+', '+b+' ≥ 0, a nevező ≠ 0')}`,fr(nk(k,sq(a)+sg+sq(b)),`${a}−${b}`),[fr(nk(k,sq(a)+op+sq(b)),`${a}−${b}`),fr(nk(k,sq(a)+sg+sq(b)),`${a}+${b}`),fr(nk(k,sq(a)+sg+sq(b)),sq(`${a}−${b}`)),fr(nk(k,sq(a)+sg+sq(b)),`${b}−${a}`)],`Bővíts a konjugálttal (${sq(a)}${sg}${sq(b)}): az új nevező ${a} − ${b}.`)};
 const gF=m=>isN(m,.7)?gFn():gFb(),gA=m=>isN(m,.7)?gAn():gAb(),gK=m=>isN(m,.7)?gKn():gKb(),gB=m=>isN(m,.7)?gBn():gBb(),gE=m=>isN(m,.7)?gEn():gEb(),gG=m=>isN(m,.7)?gGn():gGb();
 
 K.mod.setLevel=l=>{LVL=l};

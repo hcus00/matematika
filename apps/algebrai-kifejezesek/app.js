@@ -12,13 +12,16 @@
   const KEYS_AB = [['x', 'x'], ['y', 'y'], ['a', 'a'], ['b', 'b'], ['^', '^'], ['(', '('], [')', ')'], ['+', '+'], ['−', '-'], ['⌫', '⌫']];
   const KEYS_FR = [['x', 'x'], ['x²', '^2'], ['(', '('], [')', ')'], ['/', '/'], ['+', '+'], ['−', '-'], ['⌫', '⌫']];
   const num = n => (n < 0 ? '−' + -n : '' + n);
+  /* gombsor a feladatban szereplő betűkkel (legfeljebb 3 betű) */
+  const keysFor = (q, base) => { const ls = [...new Set((q.match(/[a-z]/g) || []))].slice(0, 3);
+    return ls.length ? ls.map(l => [l, l]).concat(base.filter(k => !/^[a-z]$/.test(k[1])).map(k => k[1] == '^2' ? [ls[0] + '²', '^2'] : k)) : base; };
 
   /* ---------- kibontás ---------- */
   function expandTask(k) {
     const ans = fmt(parse(k.q));
     return {
       type: 'text', key: k.q, cap: 'Írd fel zárójel nélkül, összevonva!', q: pretty(k.q),
-      input: { label: 'Válasz', placeholder: 'pl. 3x^2-5x+2', keys: KEYS },
+      input: { label: 'Válasz', placeholder: 'pl. 3x^2-5x+2', keys: keysFor(k.q, KEYS) },
       preview: s => pretty(norm(s)),
       check: s => judge(s, k.q),
       answer: pretty(ans), expected: ans,
@@ -30,7 +33,7 @@
   function factorTask(k) {
     return {
       type: 'text', key: k.q, cap: 'Alakítsd szorzattá, amennyire csak lehet!', q: pretty(k.q),
-      input: { label: 'Szorzatalak', placeholder: 'pl. 3x(2x-5)', keys: /[ab]/.test(k.q) ? KEYS_AB : KEYS },
+      input: { label: 'Szorzatalak', placeholder: 'pl. 3x(2x-5)', keys: keysFor(k.q, KEYS_AB) },
       preview: s => pretty(norm(s)),
       check: s => factorCheck(s, k.q, k.k),
       answer: pretty(k.ans), expected: k.ans, steps: k.steps
@@ -39,7 +42,7 @@
 
   /* ---------- algebrai törtek ---------- */
   const fracHtml = ([N, D], f) => K.frac(pu(f(N)), pu(f(D)));
-  const zerosTxt = zs => { if (!zs.length) return 'nincs kikötés'; const t = zs.map(z => `<i>x</i> ≠ ${num(z)}`); return t.length == 1 ? t[0] : t.slice(0, -1).join(', ') + ' és ' + t[t.length - 1]; };
+  const zerosTxt = (zs, v = 'x') => { if (!zs.length) return 'nincs kikötés'; const t = zs.map(z => `<i>${v}</i> ≠ ${num(z)}`); return t.length == 1 ? t[0] : t.slice(0, -1).join(', ') + ' és ' + t[t.length - 1]; };
   function fracTask(k) {
     const [N, D] = k.res, nS = prodStr(N), dS = prodStr(D);
     const isOne = D.c == 1 && !Object.keys(D.f).length;
@@ -48,16 +51,16 @@
     const q = k.fr.map(fr => fracHtml(fr, expStr)).join(opS);
     const fact = k.fr.map(fr => fracHtml(fr, prodStr)).join(opS);
     const resH = isOne ? pretty(nS) : K.frac(pu(nS), pu(dS));
-    const steps = [`Szorzattá bontva: ${K.m(fact)}`, `Kikötés: ${zerosTxt(k.zeros)}` + (k.op == ':' ? ' (az osztó számlálója sem lehet 0)' : '')];
+    const steps = [`Szorzattá bontva: ${K.m(fact)}`, `Kikötés: ${zerosTxt(k.zeros, k.v)}` + (k.op == ':' ? ' (az osztó számlálója sem lehet 0)' : '')];
     if (k.op == ':') steps.push(`Az osztó reciprokával szorzunk: ${K.m(fracHtml(k.fr[0], prodStr) + ' · ' + fracHtml([k.fr[1][1], k.fr[1][0]], prodStr))}`);
     steps.push(`A közös tényezőkkel egyszerűsítve: ${K.m(resH)}`);
     const cap = !k.op ? 'Egyszerűsítsd a törtet!' : k.op == '*' ? 'Végezd el a szorzást, és egyszerűsíts!' : 'Végezd el az osztást, és egyszerűsíts!';
     return {
       type: 'text', key: q, cap, q,
-      input: { label: 'Eredmény (számláló/nevező)', placeholder: 'pl. (x-3)/(x+3)', keys: KEYS_FR },
+      input: { label: 'Eredmény (számláló/nevező)', placeholder: 'pl. (x-3)/(x+3)', keys: k.v == 'x' ? KEYS_FR : KEYS_FR.map(x => x[1] == 'x' ? [k.v, k.v] : x[1] == '^2' ? [k.v + '²', '^2'] : x) },
       preview: s => prettyFrac(norm(s)),
       check: s => fracCheck(s, nS, dS),
-      answer: K.m(resH) + `<br><small>Kikötés: ${zerosTxt(k.zeros)}</small>`, expected, steps,
+      answer: K.m(resH) + `<br><small>Kikötés: ${zerosTxt(k.zeros, k.v)}</small>`, expected, steps,
       note: '<p><small>A többtagú számlálót és nevezőt tedd zárójelbe. A szorzatalakot nem kell kibontanod.</small></p>'
     };
   }
@@ -69,11 +72,11 @@
       .map(zs => [...new Set(zs)].sort((a, b) => a - b));
     const seen = new Set([key(right)]), wrong = [];
     for (const c of K.shuffle(cands)) { if (!seen.has(key(c))) { seen.add(key(c)); wrong.push(c); } }
-    const opts = K.shuffle([right, ...wrong.slice(0, 3)]).map(zerosTxt);
+    const opts = K.shuffle([right, ...wrong.slice(0, 3)]).map(zs => zerosTxt(zs, k.v));
     return {
       type: 'choice', key: 'k' + fracHtml(fr, expStr), cap: 'Milyen kikötést kell tenni a törtnél?', q: fracHtml(fr, expStr),
-      options: opts, answer: zerosTxt(right), optClass: 'txt-opt',
-      steps: [`A nevező nem lehet 0. Szorzattá bontva: ${K.m(fracHtml(fr, prodStr))}`, `A nevező akkor 0, ha valamelyik tényezője 0: ${zerosTxt(right)}.`],
+      options: opts, answer: zerosTxt(right, k.v), optClass: 'txt-opt',
+      steps: [`A nevező nem lehet 0. Szorzattá bontva: ${K.m(fracHtml(fr, prodStr))}`, `A nevező akkor 0, ha valamelyik tényezője 0: ${zerosTxt(right, k.v)}.`],
       note: '<p><small>A kikötést mindig az <b>eredeti</b> törtből olvasd le, egyszerűsítés előtt!</small></p>'
     };
   }
