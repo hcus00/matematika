@@ -129,6 +129,12 @@ kimarad a vegyes válogatásból.
 A korábbi nevek (Polinommester, Hatványmester, Hatványvadász, Gyökvadász, Gyökkereső, Kombi-Kaland)
 régi mappái átirányítanak az új helyre, és az ott gyűjtött XP átkerül az új appba.
 
+## Ismétlő kör, profil
+
+- **Ismétlő kör** (minden appban, a Témák nézetben): a motor témánként tárolja az utolsó 10 válasz pontját, az utolsó gyakorlás idejét és szintjét (`DB.tp`). Ebből választ legfeljebb 4 témát, ahol régen gyakoroltál vagy többet hibáztál, és ezekből ad egy 8 feladatos vegyes kört (csillagot nem ad, XP-t igen). Legalább két gyakorolt téma kell hozzá.
+- **Profil a főoldalon**: a jobb felső sarokban kis gomb (kezdőbetű, név, összes XP); rákattintva nyílik a profilkártya (név módosítása, következő megjelenés, összesített statisztika). A név kulcsa `matek:nev`, alapértéke „Dani” (`K.DEFAULT_NAME`).
+- **Változatos feladatok**: a generátorok szintenként több sablont használnak, a betűs feladatokban a változó betűje is véletlen (x, a, m, t …). Új generátornál is erre törekedj.
+
 ## Frissítés közzététele
 
 Módosítás után futtasd: `sh tools/verzio.sh`. Ez a HTML-fájlokban a `.js` és `.css` hivatkozások mögé új verziószámot ír (`?v=…`), így a böngészők nem a régi, gyorsítótárban maradt fájlokat töltik be.
