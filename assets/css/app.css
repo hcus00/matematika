@@ -524,7 +524,7 @@ button.xp:focus-visible { background: var(--accent-soft); border-color: var(--li
 .app-foot p { margin: 2px 0; }
 .top-right { gap: 6px; }
 @media (max-width: 600px) {
-  .top-right { margin-bottom: 4px; }
+  .top-right { margin-bottom: 14px; }
   .hero { margin-top: 0; }
 }
 
@@ -559,3 +559,19 @@ button.xp:focus-visible { background: var(--accent-soft); border-color: var(--li
   .pf-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; } .pf-stats div { padding: 4px 8px; }
   .pf-stats dd { font-size: 16px; } .pf-stats dt { font-size: 11px; line-height: 1.25; }
 }
+
+/* ---------- ismétlő kör ---------- */
+.card.review { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; border-left: 4px solid var(--gold); }
+.card.review > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.review-hint { display: flex; align-items: center; gap: 6px; } .review-hint svg.i { width: 18px; height: 18px; }
+@media (max-width: 600px) { .card.review { flex-wrap: wrap; } .card.review .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* ---------- főoldal: kis profil-gomb a jobb felső sarokban; rákattintva nyílik a profilkártya ---------- */
+.pf-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; max-width: 220px; }
+.pf-chip .avatar.sm { width: 32px; height: 32px; font-size: 16px; }
+.pf-chip-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
+.pf-chip-t b { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-chip-t span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.pf-chip[aria-expanded="true"] { border-color: var(--accent); }
+.profile[hidden] { display: none; }
+.top-right { align-items: center; }
